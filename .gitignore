@@ -1,0 +1,9 @@
+# Secretos: nunca subir
+.env
+
+# Archivos que se generan solos
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+datos/*.json
