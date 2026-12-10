@@ -3,3 +3,6 @@ pandas
 python-dotenv
 jupyter
 pytest
+matplotlib
+seaborn
+folium
