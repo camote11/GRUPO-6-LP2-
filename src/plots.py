@@ -1,77 +1,51 @@
-"""Módulo de visualizaciones del proyecto (Integrante 4).
+"""Funciones de visualización estática y mapa interactivo para cines y cartelera en Lima."""
 
-Genera gráficos estáticos (matplotlib/seaborn) y un mapa interactivo (folium)
-para apoyar la elección de distritos y películas de una campaña promocional
-en Lima Metropolitana.
-"""
 from pathlib import Path
 import unicodedata
 
-try:
-    import folium
-    import matplotlib.pyplot as plt
-    import pandas as pd
-    import seaborn as sns
-except ImportError as exc:
-    raise ImportError(
-        f"Falta la librería '{exc.name}'. Instala las dependencias con: pip install -r requirements.txt"
-    ) from exc
+import folium
+import matplotlib.pyplot as plt
+import matplotlib.ticker as mtick
+import numpy as np
+import pandas as pd
+import seaborn as sns
 
-sns.set_theme(style="whitegrid")
+sns.set_theme(style="whitegrid", context="notebook")
 
-# Coordenadas aproximadas (lat, lon) de distritos de Lima Metropolitana como respaldo
-# para ubicar el marcador de resumen de cada distrito en el mapa.
 COORDENADAS_LIMA = {
-    "ATE": (-12.0260, -76.9186),
-    "BARRANCO": (-12.1492, -77.0218),
-    "BRENA": (-12.0574, -77.0531),
-    "CARABAYLLO": (-11.8897, -77.0333),
-    "CERCADO DE LIMA": (-12.0464, -77.0428),
-    "CHORRILLOS": (-12.1869, -77.0142),
-    "COMAS": (-11.9369, -77.0468),
-    "EL AGUSTINO": (-12.0431, -76.9998),
-    "INDEPENDENCIA": (-11.9901, -77.0545),
-    "JESUS MARIA": (-12.0745, -77.0498),
-    "LA MOLINA": (-12.0789, -76.9439),
-    "LA VICTORIA": (-12.0653, -77.0209),
-    "LIMA": (-12.0464, -77.0428),
-    "LINCE": (-12.0837, -77.0365),
-    "LOS OLIVOS": (-11.9756, -77.0715),
-    "LURIGANCHO": (-11.9462, -76.7094),
-    "LURIN": (-12.2736, -76.8694),
-    "MAGDALENA DEL MAR": (-12.0908, -77.0706),
-    "MIRAFLORES": (-12.1211, -77.0293),
-    "PUEBLO LIBRE": (-12.0772, -77.0630),
-    "PUENTE PIEDRA": (-11.8669, -77.0771),
-    "RIMAC": (-12.0294, -77.0358),
-    "SAN BORJA": (-12.0970, -76.9992),
-    "SAN ISIDRO": (-12.0977, -77.0365),
     "SAN JUAN DE LURIGANCHO": (-11.9888, -76.9997),
-    "SAN JUAN DE MIRAFLORES": (-12.1592, -76.9708),
-    "SAN LUIS": (-12.0752, -76.9964),
-    "SAN MARTIN DE PORRES": (-11.9995, -77.0819),
-    "SAN MIGUEL": (-12.0776, -77.0928),
-    "SANTA ANITA": (-12.0445, -76.9711),
-    "SANTIAGO DE SURCO": (-12.1384, -76.9902),
-    "SURQUILLO": (-12.1116, -77.0117),
+    "ATE": (-12.0260, -76.9186),
     "VILLA EL SALVADOR": (-12.2128, -76.9392),
-    "VILLA MARIA DEL TRIUNFO": (-12.1620, -76.9355),
-}
-
-PALETA_ZONA = {
-    "turístico/céntrico": "#264653",
-    "no céntrico": "#2a9d8f",
+    "SANTIAGO DE SURCO": (-12.1384, -76.9902),
+    "LOS OLIVOS": (-11.9756, -77.0715),
+    "SANTA ANITA": (-12.0445, -76.9711),
+    "CERCADO DE LIMA": (-12.0464, -77.0428),
+    "LA MOLINA": (-12.0789, -76.9439),
+    "MIRAFLORES": (-12.1211, -77.0293),
+    "SAN BORJA": (-12.0970, -76.9992),
+    "BARRANCO": (-12.1492, -77.0218),
+    "SAN ISIDRO": (-12.0977, -77.0365),
 }
 
 
 def _normalizar_nombre(texto):
-    """Convierte un nombre de distrito a mayúsculas sin tildes para cruzar coordenadas."""
-    texto = str(texto).strip().upper()
-    sin_tildes = unicodedata.normalize("NFD", texto)
-    return "".join(c for c in sin_tildes if unicodedata.category(c) != "Mn")
+    """Normaliza nombres de distritos eliminando tildes y pasando a mayúsculas."""
+    if texto is None or pd.isna(texto):
+        return ""
+    limpio = str(texto).strip().upper()
+    normalizado = unicodedata.normalize("NFKD", limpio)
+    return "".join(c for c in normalizado if not unicodedata.combining(c))
 
 
-def _guardar_si_corresponde(fig, guardar_en):
+def _texto_limpio(valor, defecto="N/D"):
+    """Devuelve texto limpio evitando valores nulos o 'nan' en etiquetas y popups."""
+    if valor is None or pd.isna(valor):
+        return defecto
+    texto = str(valor).strip()
+    return texto if texto and texto.lower() != "nan" else defecto
+
+
+def _guardar_figura(fig, guardar_en):
     if guardar_en:
         ruta = Path(guardar_en)
         ruta.parent.mkdir(parents=True, exist_ok=True)
@@ -79,301 +53,311 @@ def _guardar_si_corresponde(fig, guardar_en):
 
 
 def grafico_oportunidad_distritos(
-    distritos_df,
+    df,
+    top_n=12,
     col_distrito="distrito",
     col_indice="indice_oportunidad",
-    col_tipo_zona="tipo_zona",
-    top_n=12,
     guardar_en=None,
 ):
-    """Gráfico 1 (Barras horizontales): Distritos ordenados por índice de oportunidad."""
-    cols = [col_distrito, col_indice]
-    usa_zona = col_tipo_zona in distritos_df.columns
-    if usa_zona:
-        cols.append(col_tipo_zona)
-
-    datos = (
-        distritos_df[cols]
-        .dropna(subset=[col_distrito, col_indice])
-        .sort_values(col_indice, ascending=False)
-        .head(top_n)
-    )
+    """Gráfico de barras horizontales con el ranking del índice de oportunidad."""
+    datos = df.sort_values(col_indice, ascending=False).head(top_n).copy()
+    datos = datos.iloc[::-1]
 
     fig, ax = plt.subplots(figsize=(9.5, 5.5))
-    if usa_zona:
-        sns.barplot(
-            data=datos,
-            x=col_indice,
-            y=col_distrito,
-            hue=col_tipo_zona,
-            palette=PALETA_ZONA,
-            dodge=False,
-            ax=ax,
-        )
-        ax.legend(title="Tipo de zona", loc="lower right")
-    else:
-        sns.barplot(
-            data=datos,
-            x=col_indice,
-            y=col_distrito,
-            hue=col_distrito,
-            palette="viridis",
-            legend=False,
-            ax=ax,
+    colores = sns.color_palette("viridis", n_colors=len(datos))
+
+    barras = ax.barh(datos[col_distrito], datos[col_indice], color=colores, edgecolor="#333333", linewidth=0.5)
+
+    max_val = float(datos[col_indice].max()) if not datos.empty else 100.0
+    ax.set_xlim(0, max_val * 1.15 if max_val > 0 else 100)
+
+    for barra, valor in zip(barras, datos[col_indice]):
+        ax.text(
+            barra.get_width() + max_val * 0.015,
+            barra.get_y() + barra.get_height() / 2,
+            f"{valor:.2f}",
+            va="center",
+            ha="left",
+            fontsize=9,
+            fontweight="bold",
+            color="#222222",
         )
 
-    ax.set_title(f"Top {len(datos)} distritos de Lima por índice de oportunidad promocional", pad=12)
-    ax.set_xlabel("Índice de oportunidad (puntaje compuesto)")
-    ax.set_ylabel("Distrito")
+    ax.set_title("Índice de oportunidad por distrito en Lima Metropolitana", fontsize=13, fontweight="bold", pad=12)
+    ax.set_xlabel("Índice de oportunidad (0 a 100)", fontsize=10)
+    ax.set_ylabel("")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
 
-    for p in ax.patches:
-        ancho = p.get_width()
-        if ancho > 0:
-            ax.annotate(
-                f"{ancho:.2f}",
-                (ancho, p.get_y() + p.get_height() / 2),
-                xytext=(5, 0),
-                textcoords="offset points",
-                va="center",
-                fontsize=9,
-            )
-
-    plt.tight_layout()
-    _guardar_si_corresponde(fig, guardar_en)
+    fig.tight_layout()
+    _guardar_figura(fig, guardar_en)
     return fig, ax
 
 
 def grafico_poblacion_vs_cines(
-    distritos_df,
+    df,
     col_distrito="distrito",
     col_poblacion="poblacion",
     col_cines="num_cines",
     col_indice="indice_oportunidad",
     guardar_en=None,
 ):
-    """Gráfico 2 (Dispersión): Relación entre población distrital y cantidad de cines."""
-    cols = [col_distrito, col_poblacion, col_cines]
-    tiene_indice = col_indice in distritos_df.columns
-    if tiene_indice:
-        cols.append(col_indice)
+    """Gráfico de dispersión comparando población distrital frente a cantidad de cines."""
+    datos = df.copy()
+    pob_miles = datos[col_poblacion] / 1_000.0
 
-    datos = distritos_df[cols].dropna().copy()
-    datos["poblacion_miles"] = datos[col_poblacion] / 1_000
-
-    fig, ax = plt.subplots(figsize=(9.5, 6))
-    scatter = ax.scatter(
-        datos["poblacion_miles"],
+    fig, ax = plt.subplots(figsize=(9.5, 6.0))
+    dispersion = ax.scatter(
+        pob_miles,
         datos[col_cines],
-        c=datos[col_indice] if tiene_indice else "#2a9d8f",
-        s=120,
-        cmap="viridis",
-        alpha=0.88,
-        edgecolors="black",
-        linewidth=0.7,
+        c=datos[col_indice],
+        s=90 + datos[col_indice] * 2.2,
+        cmap="YlOrRd",
+        alpha=0.85,
+        edgecolors="#222222",
+        linewidth=0.8,
+        zorder=3,
     )
 
-    if tiene_indice:
-        cbar = fig.colorbar(scatter, ax=ax)
-        cbar.set_label("Índice de oportunidad (puntaje)")
+    cbar = fig.colorbar(dispersion, ax=ax, pad=0.02)
+    cbar.set_label("Índice de oportunidad", fontsize=10)
 
-    # Con la muestra de 12 distritos se etiquetan todos; si hubiera más, solo los destacados
-    a_etiquetar = datos if len(datos) <= 15 else pd.concat([
-        datos.nlargest(4, "poblacion_miles"),
-        datos.nlargest(4, col_cines),
-    ]).drop_duplicates(subset=[col_distrito])
+    # Desplazamientos suaves para reducir superposición de etiquetas cercanas
+    for _, fila in datos.iterrows():
+        x = fila[col_poblacion] / 1_000.0
+        y = fila[col_cines]
+        nombre = str(fila[col_distrito])
+        offset_y = 7
+        offset_x = 6
+        if nombre == "Santiago de Surco":
+            offset_y = 9
+        elif nombre == "Los Olivos":
+            offset_y = -13
+        elif nombre == "San Borja":
+            offset_y = 8
+        elif nombre == "La Molina":
+            offset_y = -13
+        elif nombre == "San Juan de Lurigancho":
+            offset_x = -85
+            offset_y = 10
 
-    for _, fila in a_etiquetar.iterrows():
         ax.annotate(
-            fila[col_distrito],
-            (fila["poblacion_miles"], fila[col_cines]),
-            xytext=(6, 4),
+            nombre,
+            xy=(x, y),
+            xytext=(offset_x, offset_y),
             textcoords="offset points",
             fontsize=8.5,
+            color="#222222",
         )
 
-    ax.set_title("Oferta de cines frente a población por distrito en Lima Metropolitana", pad=12)
-    ax.set_xlabel("Población distrital (miles de habitantes)")
-    ax.set_ylabel("Cantidad de cines registrados en OSM (locales)")
-    plt.tight_layout()
-    _guardar_si_corresponde(fig, guardar_en)
+    ax.set_title("Población distrital vs. oferta de cines comerciales", fontsize=13, fontweight="bold", pad=12)
+    ax.set_xlabel("Población distrital (miles de habitantes)", fontsize=10)
+    ax.set_ylabel("Número de cines comerciales registrados", fontsize=10)
+    ax.yaxis.set_major_locator(mtick.MaxNLocator(integer=True))
+    ax.set_ylim(0, max(float(datos[col_cines].max()) + 1.2, 6))
+    ax.set_xlim(0, float(pob_miles.max()) * 1.12)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    fig.tight_layout()
+    _guardar_figura(fig, guardar_en)
     return fig, ax
 
 
 def grafico_distribucion_calificaciones(
-    peliculas_df,
+    df_peliculas,
+    min_votos=5,
     col_calificacion="vote_average",
     col_votos="vote_count",
-    min_votos=5,
     guardar_en=None,
 ):
-    """Gráfico 3 (Histograma + Boxplot): Distribución de calificaciones en cartelera TMDB."""
-    datos = peliculas_df.copy()
-    if col_votos in datos.columns:
-        datos = datos[datos[col_votos] >= min_votos]
-    valores = datos[col_calificacion].dropna()
+    """Histograma y diagrama de caja de calificaciones TMDB (filtrando mínimo de votos)."""
+    datos = df_peliculas.copy()
+    if col_votos in datos.columns and min_votos > 0:
+        datos = datos[pd.to_numeric(datos[col_votos], errors="coerce").fillna(0) >= min_votos]
 
-    fig, (ax_box, ax_hist) = plt.subplots(
-        2, 1, figsize=(9, 5.5), sharex=True, gridspec_kw={"height_ratios": (0.22, 0.78)}
+    calificaciones = pd.to_numeric(datos[col_calificacion], errors="coerce").dropna()
+
+    fig, axes = plt.subplots(
+        2,
+        1,
+        figsize=(9.0, 5.5),
+        gridspec_kw={"height_ratios": [3.5, 1.0]},
+        sharex=True,
     )
 
-    if valores.empty:
-        ax_hist.text(0.5, 0.5, "Sin películas suficientes con el filtro de votos.", ha="center", va="center")
-        return fig, (ax_box, ax_hist)
+    if not calificaciones.empty:
+        mediana = float(calificaciones.median())
+        promedio = float(calificaciones.mean())
 
-    sns.boxplot(x=valores, ax=ax_box, color="#457b9d")
-    ax_box.set(xlabel="")
-    ax_box.set_title(
-        f"Distribución de calificaciones en cartelera vigente (películas con ≥ {min_votos} votos)",
+        sns.histplot(calificaciones, bins=10, kde=True, color="#2a9d8f", edgecolor="#ffffff", ax=axes[0])
+        axes[0].axvline(mediana, color="#e76f51", linestyle="--", linewidth=1.8, label=f"Mediana: {mediana:.2f}")
+        axes[0].axvline(promedio, color="#264653", linestyle=":", linewidth=1.8, label=f"Promedio: {promedio:.2f}")
+        axes[0].legend(frameon=True)
+
+        sns.boxplot(x=calificaciones, color="#8ecae6", ax=axes[1], width=0.5)
+    else:
+        axes[0].text(0.5, 0.5, "Sin calificaciones suficientes", ha="center", va="center", transform=axes[0].transAxes)
+
+    axes[0].set_title(
+        f"Distribución de calificaciones en cartelera TMDB (películas con ≥ {min_votos} votos)",
+        fontsize=12.5,
+        fontweight="bold",
         pad=10,
     )
+    axes[0].set_ylabel("Cantidad de películas", fontsize=10)
+    axes[0].spines["top"].set_visible(False)
+    axes[0].spines["right"].set_visible(False)
 
-    sns.histplot(valores, bins=12, kde=True, ax=ax_hist, color="#2a9d8f")
-    mediana = valores.median()
-    ax_hist.axvline(mediana, color="#e63946", linestyle="--", linewidth=1.8, label=f"Mediana: {mediana:.2f}")
-    ax_hist.set_xlabel("Calificación promedio TMDB (escala 0 a 10 puntos)")
-    ax_hist.set_ylabel("Cantidad de películas")
-    ax_hist.legend()
+    axes[1].set_xlabel("Calificación promedio TMDB (0 a 10)", fontsize=10)
+    axes[1].spines["top"].set_visible(False)
+    axes[1].spines["right"].set_visible(False)
 
-    plt.tight_layout()
-    _guardar_si_corresponde(fig, guardar_en)
-    return fig, (ax_box, ax_hist)
+    fig.tight_layout()
+    _guardar_figura(fig, guardar_en)
+    return fig, axes
 
 
 def grafico_generos_cartelera(
-    peliculas_df,
-    col_generos="generos",
+    df_peliculas,
     top_n=10,
+    col_generos="generos",
     guardar_en=None,
 ):
-    """Gráfico 4 (Barras): Frecuencia de géneros en la cartelera vigente de Perú."""
-    serie = peliculas_df[col_generos].dropna()
-    serie = serie.apply(
+    """Gráfico de barras horizontales con los géneros más frecuentes en cartelera."""
+    serie = df_peliculas[col_generos].dropna().apply(
         lambda x: x if isinstance(x, list) else [g.strip() for g in str(x).split(",") if g.strip()]
     )
-    conteo = serie.explode().value_counts().head(top_n).reset_index()
-    conteo.columns = ["genero", "cantidad"]
+    conteo = serie.explode().value_counts().head(top_n)
+    conteo = conteo.iloc[::-1]
 
-    fig, ax = plt.subplots(figsize=(9, 5))
-    sns.barplot(
-        data=conteo,
-        x="cantidad",
-        y="genero",
-        hue="genero",
-        palette="mako",
-        legend=False,
-        ax=ax,
-    )
-    ax.set_title(f"Top {len(conteo)} géneros más frecuentes en la cartelera vigente (Perú)", pad=12)
-    ax.set_xlabel("Cantidad de películas en cartelera")
-    ax.set_ylabel("Género cinematográfico")
+    fig, ax = plt.subplots(figsize=(9.0, 5.0))
+    colores = sns.color_palette("crest", n_colors=len(conteo))
+    barras = ax.barh(conteo.index, conteo.values, color=colores, edgecolor="#333333", linewidth=0.5)
 
-    for p in ax.patches:
-        ancho = p.get_width()
-        ax.annotate(
-            f"{int(ancho)}",
-            (ancho, p.get_y() + p.get_height() / 2),
-            xytext=(5, 0),
-            textcoords="offset points",
+    max_val = int(conteo.max()) if not conteo.empty else 10
+    ax.set_xlim(0, max_val * 1.15)
+
+    for barra, valor in zip(barras, conteo.values):
+        ax.text(
+            barra.get_width() + max_val * 0.015,
+            barra.get_y() + barra.get_height() / 2,
+            f"{int(valor)}",
             va="center",
-            fontsize=9,
+            ha="left",
+            fontsize=9.5,
+            fontweight="bold",
+            color="#222222",
         )
 
-    plt.tight_layout()
-    _guardar_si_corresponde(fig, guardar_en)
+    ax.set_title(f"Top {len(conteo)} géneros más frecuentes en la cartelera vigente (TMDB)", fontsize=12.5, fontweight="bold", pad=12)
+    ax.set_xlabel("Cantidad de películas", fontsize=10)
+    ax.set_ylabel("")
+    ax.xaxis.set_major_locator(mtick.MaxNLocator(integer=True))
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    fig.tight_layout()
+    _guardar_figura(fig, guardar_en)
     return fig, ax
 
 
 def mapa_oportunidad_lima(
-    distritos_df,
+    df_distritos,
     cines_df=None,
     col_distrito="distrito",
     col_poblacion="poblacion",
     col_cines="num_cines",
     col_indice="indice_oportunidad",
-    col_tipo_zona="tipo_zona",
-    col_lat="lat",
-    col_lon="lon",
     guardar_html=None,
 ):
-    """Mapa interactivo (Folium) con capas de oportunidad por distrito y cines reales (OSM)."""
-    mapa = folium.Map(location=[-12.07, -77.01], zoom_start=11, tiles="CartoDB positron")
+    """Mapa interactivo con índice de oportunidad distrital y capa opcional de cines."""
+    mapa = folium.Map(
+        location=[-12.07, -77.01],
+        zoom_start=11,
+        tiles="OpenStreetMap",
+    )
 
-    # Capa 1: Resumen por distrito
-    capa_distritos = folium.FeatureGroup(name="Oportunidad por distrito", show=True)
-    max_indice = distritos_df[col_indice].max() if col_indice in distritos_df.columns else 1
-    max_indice = max_indice if pd.notna(max_indice) and max_indice > 0 else 1
+    capa_distritos = folium.FeatureGroup(name="Oportunidad por distrito")
+    max_indice = float(df_distritos[col_indice].max()) if not df_distritos.empty else 0.0
 
-    for _, fila in distritos_df.iterrows():
-        nombre = fila[col_distrito]
-        if col_lat in distritos_df.columns and col_lon in distritos_df.columns and pd.notna(fila[col_lat]):
-            lat, lon = float(fila[col_lat]), float(fila[col_lon])
-        else:
-            coords = COORDENADAS_LIMA.get(_normalizar_nombre(nombre))
-            if coords is None:
-                continue
-            lat, lon = coords
+    for _, fila in df_distritos.iterrows():
+        distrito = str(fila[col_distrito])
+        clave = _normalizar_nombre(distrito)
+        if clave not in COORDENADAS_LIMA:
+            continue
 
-        indice = float(fila[col_indice]) if col_indice in distritos_df.columns and pd.notna(fila[col_indice]) else 0.0
-        ratio = indice / max_indice
+        lat, lon = COORDENADAS_LIMA[clave]
+        indice = float(fila[col_indice])
+        poblacion = int(fila[col_poblacion])
+        num_cines = int(fila[col_cines])
+        zona = _texto_limpio(fila.get("tipo_zona"), defecto="")
+        zona_txt = f" ({zona})" if zona else ""
 
-        if ratio >= 0.66:
+        if indice >= 66:
             color = "#2a9d8f"
-        elif ratio >= 0.33:
+        elif indice >= 33:
             color = "#e9c46a"
         else:
             color = "#e76f51"
 
-        pob = int(fila[col_poblacion]) if col_poblacion in distritos_df.columns and pd.notna(fila[col_poblacion]) else 0
-        cines = int(fila[col_cines]) if col_cines in distritos_df.columns and pd.notna(fila[col_cines]) else 0
-        zona = fila[col_tipo_zona] if col_tipo_zona in distritos_df.columns and pd.notna(fila[col_tipo_zona]) else "N/D"
+        ratio = indice / max_indice if max_indice > 0 else 0.0
+        radio = 7 + ratio * 13
 
         popup_html = (
-            f"<b>{nombre}</b> ({zona})<br>"
-            f"Población: {pob:,} hab.<br>"
-            f"Cines registrados: {cines}<br>"
+            f"<b>{distrito}</b>{zona_txt}<br>"
+            f"Población: {poblacion:,} hab.<br>"
+            f"Cines registrados: {num_cines}<br>"
             f"Índice de oportunidad: {indice:.2f}"
         )
 
         folium.CircleMarker(
             location=[lat, lon],
-            radius=7 + ratio * 13,
+            radius=radio,
             color=color,
             fill=True,
             fill_color=color,
             fill_opacity=0.65,
             popup=folium.Popup(popup_html, max_width=260),
-            tooltip=f"{nombre} — Índice: {indice:.2f}",
+            tooltip=f"{distrito} — Índice: {indice:.2f}",
         ).add_to(capa_distritos)
 
     capa_distritos.add_to(mapa)
 
-    # Capa 2 (opcional): Ubicación exacta de cada cine desde OpenStreetMap
-    if cines_df is not None and not cines_df.empty and {"lat", "lon"}.issubset(cines_df.columns):
-        capa_cines = folium.FeatureGroup(name="Cines individuales (OSM)", show=True)
-        for _, cine in cines_df.dropna(subset=["lat", "lon"]).iterrows():
-            nombre_cine = cine.get("nombre") or "Cine sin nombre"
-            cadena = cine.get("cadena") or cine.get("operador") or "No especificada"
-            mall = cine.get("mall") or "Local independiente / N/D"
-            formato = cine.get("formato") or "Estándar"
-            es_comercial = cine.get("es_cine_comercial", True)
+    if cines_df is not None and not cines_df.empty:
+        capa_cines = folium.FeatureGroup(name="Cines individuales (OSM)")
+        for _, fila in cines_df.iterrows():
+            lat, lon = fila.get("lat"), fila.get("lon")
+            if pd.isna(lat) or pd.isna(lon):
+                continue
+
+            nombre_txt = _texto_limpio(fila.get("nombre"), defecto="Cine sin nombre")
+            distrito_txt = _texto_limpio(fila.get("distrito"), defecto="N/D")
+            cadena_txt = _texto_limpio(fila.get("cadena"), defecto="")
+            if not cadena_txt:
+                cadena_txt = _texto_limpio(fila.get("operador"), defecto="Independiente / N/D")
+            mall_txt = _texto_limpio(fila.get("mall"), defecto="Local independiente / N/D")
+            formato_txt = _texto_limpio(fila.get("formato"), defecto="Estándar")
 
             popup_cine = (
-                f"<b>{nombre_cine}</b><br>"
-                f"Distrito: {cine.get('distrito', 'N/D')}<br>"
-                f"Cadena/Operador: {cadena}<br>"
-                f"Centro comercial: {mall}<br>"
-                f"Formato: {formato}"
+                f"<b>{nombre_txt}</b><br>"
+                f"Distrito: {distrito_txt}<br>"
+                f"Cadena/Operador: {cadena_txt}<br>"
+                f"Centro comercial: {mall_txt}<br>"
+                f"Formato: {formato_txt}"
             )
+
             folium.CircleMarker(
-                location=[float(cine["lat"]), float(cine["lon"])],
+                location=[float(lat), float(lon)],
                 radius=4.5,
-                color="#1d3557" if es_comercial else "#6c757d",
+                color="#1d3557",
                 fill=True,
-                fill_color="#1d3557" if es_comercial else "#6c757d",
+                fill_color="#1d3557",
                 fill_opacity=0.9,
                 popup=folium.Popup(popup_cine, max_width=250),
-                tooltip=f"{nombre_cine} ({cine.get('distrito', '')})",
+                tooltip=f"{nombre_txt} ({distrito_txt})",
             ).add_to(capa_cines)
+
         capa_cines.add_to(mapa)
 
     folium.LayerControl(collapsed=False).add_to(mapa)

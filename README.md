@@ -18,9 +18,9 @@ Cruzar la oferta de cines por distrito de Lima con la cartelera vigente de TMDB 
 | Integrante | Usuario GitHub | Parte |
 |---|---|---|
 | Sánchez Cáceres Danuska Brunela | @camote11 | Repositorio, consulta a TMDB y manejo de errores |
-| Quinto Pinedo Orlando Alfredo Ruben | @Rubs-5 | Cines por distrito y población, expresiones regulares y consolidación de la bitácora de IA |
+| Quinto Pinedo Orlando Alfredo Rubén | @Rubs-5 | Cines por distrito y población, expresiones regulares y consolidación de la bitácora de IA |
 | Benavides Pezo Jaime Emilio | @jaimemiliobenav | Procesamiento e integración con pandas, métricas e índice de oportunidad, reporte técnico |
-| Diaz Pasache Sebastian Mauricio | @Auterio43 | Visualizaciones (plots.py), notebook principal, README final y storyboard |
+| Diaz Pasache Sebastián Mauricio | @Auterio43 | Visualizaciones (plots.py), notebook principal, README final y storyboard |
 
 ## Fuentes y condiciones de uso
 | Fuente | Qué aporta | Formato | Condiciones |
