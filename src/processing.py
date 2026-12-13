@@ -1,287 +1,209 @@
-"""Limpieza, integración y cálculo de métricas para cines y cartelera en Lima."""
+"""Procesamiento e integración de datos del proyecto. Módulo del Integrante 3.
+Recibe los datos crudos de TMDB & OpenStreetMap
+Inputs: peliculas_df, cines_df, distritos_df.
+"""
 
+# Importación de paquetes
+import math
+import unicodedata
 import pandas as pd
 
-try:
-    from src.patterns import aplicar_patrones
-except ImportError:
-    aplicar_patrones = None
+# Llama a aplicar_patrones (clasificación de cines)
+from src.patterns import aplicar_patrones
 
-COLUMNAS_PATRONES = (
-    "es_cine_comercial",
-    "cadena",
-    "en_centro_comercial",
-    "mall",
-    "formato",
-)
+# Parámetros del análisis
+MIN_VOTOS = 5            # votos mínimos en TMDB para que una calificación cuente
+RADIO_DUPLICADO_M = 150  # un cine es igual a otro si tienen mismo nombre y ubicacion en radio de 150
+## Categorización de indice
+UMBRAL_MEDIA = 15        # índice desde el cual un distrito es prioridad media
+UMBRAL_ALTA = 50         # índice desde el cual un distrito es prioridad alta
+
+# Columnas agregadas por aplicar_patrones
+COLUMNAS_PATRONES = ["es_cine_comercial", "cadena", "en_centro_comercial", "mall", "formato"]
+
+# Formas verdaderas/falsas en CSV
+_VERDADEROS = {"true", "1", "1.0", "si", "sí", "yes", "t"}
+_FALSOS = {"false", "0", "0.0", "no", "f", "", "nan", "none"}
 
 
-def _normalizar_generos(valor):
-    """Convierte el campo de géneros en una lista de textos limpios."""
-    if isinstance(valor, list):
+# ---------------------------------------------------------------------------
+# Utilidades
+# ---------------------------------------------------------------------------
+def _es_nulo(valor):
+    # True para None, NaN o pd.NA. Las listas se excluyen.
+    if isinstance(valor, (list, tuple, set)):
+        return False
+    return bool(pd.isna(valor))
+
+
+def normalizar_clave(texto):
+    # Texto sin tildes, en mayúsculas y con espacios simples, para comparar nombres.
+    if _es_nulo(texto):
+        # Si una parte del df es nula, devuelve caracter vacio.
+        return ""
+    texto = unicodedata.normalize("NFKD", str(texto))                  # separa cada letra de su tilde
+    texto = "".join(c for c in texto if not unicodedata.combining(c))  # verifica marcas combinables con letras y no las almacena
+    return " ".join(texto.upper().split())                             # mayúsculas y un solo espacio
+
+
+def a_booleano(serie, por_defecto=False):
+    # Convierte una columna en un booleano real
+    def convertir(valor):
+        # Si ya es booleano real, lo deja así
+        if isinstance(valor, bool):
+            return valor
+        if _es_nulo(valor):
+            return por_defecto
+        # Si no es booleano real,  lo vuelve real.
+        texto = str(valor).strip().lower()
+        if texto in _VERDADEROS:
+            return True
+        if texto in _FALSOS:
+            return False
+        return por_defecto
+    # Aplica para cada celda de una columna
+    return serie.map(convertir).astype(bool)
+
+
+def a_lista_generos(valor):
+    # Convierte el genero de una pelicula a una lista
+    if isinstance(valor, (list, tuple)):
+        # Si es lista, quita espacios por cada genero, descarta vacios ""
         return [str(g).strip() for g in valor if str(g).strip()]
-    if pd.isna(valor):
+    if _es_nulo(valor):
+        # Si no hay nada, devuelve vacio
         return []
-    texto = str(valor).strip()
-    if not texto:
-        return []
-    return [g.strip() for g in texto.split(",") if g.strip()]
+    # Si es texto, lo separa por comas, y borra vacios
+    return [g.strip() for g in str(valor).split(",") if g.strip()]
 
 
-def limpiar_peliculas(peliculas_df):
-    """Limpia duplicados y corrige tipos en la tabla de cartelera de TMDB."""
+def distancia_m(lat1, lon1, lat2, lon2):
+    # Calcula la distancia terrestre entre dos coordenadas (Fórmula de Haversine)
+    radio_tierra = 6_371_000
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dlat = p2 - p1
+    dlon = math.radians(lon2 - lon1)
+    a = math.sin(dlat / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dlon / 2) ** 2
+    return 2 * radio_tierra * math.asin(math.sqrt(a))
+
+
+# ---------------------------------------------------------------------------
+# 1. Limpieza
+# ---------------------------------------------------------------------------
+def limpiar_peliculas(peliculas_df, min_votos=MIN_VOTOS):
+    # Quita duplicados, normaliza celdas, agrega calificación confiable  (si tiene almenos min_votos)
     df = peliculas_df.copy()
-    if df.empty:
-        return df.reset_index(drop=True)
 
+    # Revisa si existe cada columna, y de ahí limpia
     if "movie_id" in df.columns:
-        df = df.drop_duplicates(subset=["movie_id"], keep="first")
-
+        # Elimina duplicados
+        df = df.drop_duplicates(subset="movie_id", keep="first")
+    
     if "titulo" in df.columns:
+        # Vuelve cada elemento caracter sin espacios extra
         df["titulo"] = df["titulo"].astype(str).str.strip()
 
     if "idioma_original" in df.columns:
+        # Vuelve cada elemento caracter sin espacios extra y en minuscula. 
         df["idioma_original"] = df["idioma_original"].astype(str).str.strip().str.lower()
 
     if "fecha_estreno" in df.columns:
+        # Convierte fechas en tipo fecha
+        # errors="coerce" deja como NaT si no es fecha
         df["fecha_estreno"] = pd.to_datetime(df["fecha_estreno"], errors="coerce")
 
     for col in ("popularity", "vote_average", "vote_count"):
+        # Vuelve numerica cada una de las tres columnas (si existen), dejando como NaN celdas
+        # que no cumplen
         if col in df.columns:
             df[col] = pd.to_numeric(df[col], errors="coerce")
 
     if "vote_count" in df.columns:
+        # Datos vacios se vuelven 0, el resto numerico
         df["vote_count"] = df["vote_count"].fillna(0).astype(int)
 
     if "generos" in df.columns:
-        df["generos"] = df["generos"].apply(_normalizar_generos)
+        # Vuelve lista cada celda de generos
+        df["generos"] = df["generos"].map(a_lista_generos)
 
+    # Si ambas columnas existen...
+    if {"vote_average", "vote_count"} <= set(df.columns):
+        # Conserva vote_average si se cumple con el mínimo de votos. Caso contrario se vuelve NaN.
+        df["calificacion_valida"] = df["vote_average"].where(df["vote_count"] >= min_votos)
+        # Rehace el index
     return df.reset_index(drop=True)
 
 
-def preparar_cines(cines_df, aplicar_regex=True, solo_comerciales=False):
-    """Depura registros de OpenStreetMap y aplica patrones regex si faltan."""
+def marcar_duplicados_cercanos(cines_df, radio_m=RADIO_DUPLICADO_M):
+    # Marca "posible_duplicado" si un cine tiene el mismo nombre que otro a menos de radio_m
+
+    # Renumera indices
+    df = cines_df.reset_index(drop=True).copy()
+
+    # Por defecto no hay duplicados
+    df["posible_duplicado"] = False
+
+    # Si la tabla esta vacia o no tiene parametros necesitados, se deja igual
+    if df.empty or not {"nombre", "lat", "lon"} <= set(df.columns):
+        return df
+
+    # Columna auxiliar con nombre normalizado
+    df["_nombre"] = df["nombre"].map(normalizar_clave)
+
+    # Descarta cines sin nombre, checa los grupos formados.
+    for _, grupo in df[df["_nombre"] != ""].groupby("_nombre"):
+        conservados = []  # Guarda los indices originales de de cada cine
+        for idx, fila in grupo.iterrows(): # Recorre fila por fila (idx numero de fila)
+            es_copia = any(
+                distancia_m(fila["lat"], fila["lon"], df.at[j, "lat"], df.at[j, "lon"]) <= radio_m
+                for j in conservados
+            ) # Devuelve True si el cine actual es copia de algun conservado
+            if es_copia:
+                # Si es_copia es verdadero, agrega al df que si es copia.
+                df.at[idx, "posible_duplicado"] = True
+            else:
+                conservados.append(idx) # Si no es copia, lo agrega a conservados
+    return df.drop(columns="_nombre") # Elimina la columna auxiliar
+
+
+def limpiar_cines(cines_df, quitar_duplicados_cercanos=False):
+    # Cines sin duplicados, coordenadas buenas y columnas listas
+    # Como parametro, se puede decidir si mantener o quitar duplicados
+
     df = cines_df.copy()
-    if df.empty:
-        for col in ("es_cine_comercial", "en_centro_comercial"):
-            if col not in df.columns:
-                df[col] = pd.Series(dtype=bool)
-        for col in ("cadena", "mall", "formato"):
-            if col not in df.columns:
-                df[col] = pd.Series(dtype="object")
-        return df.reset_index(drop=True)
-
     if "osm_id" in df.columns:
-        df = df.drop_duplicates(subset=["osm_id"], keep="first")
-
+        # Quita los duplicados por ID
+        df = df.drop_duplicates(subset="osm_id", keep="first")
+    
     if "distrito" in df.columns:
-        df["distrito"] = df["distrito"].astype(str).str.strip()
+        # Para cada fila, si el distrito esta vacio pone "", caso contrario lo normaliza a cadena (sin espacios)
+        df["distrito"] = df["distrito"].map(lambda d: "" if _es_nulo(d) else str(d).strip())
 
-    if {"lat", "lon"}.issubset(df.columns):
+    if {"lat", "lon"} <= set(df.columns):
+        # Si existen las columnas, vuelve cada elemento en númerico, de no existir el valor, lo deja en NaN
         df["lat"] = pd.to_numeric(df["lat"], errors="coerce")
         df["lon"] = pd.to_numeric(df["lon"], errors="coerce")
+        # Elimina cines sin ubicación
         df = df.dropna(subset=["lat", "lon"])
 
-    faltan_patrones = any(col not in df.columns for col in COLUMNAS_PATRONES)
-    if aplicar_regex and faltan_patrones and aplicar_patrones is not None:
-        df = aplicar_patrones(df)
+    # Si la tabla no pasó por las regex de patterns.py, se aplican aquí
+    if "es_cine_comercial" not in df.columns and not df.empty:
+        # Elimina patrones a media
+        df = aplicar_patrones(df.drop(columns=[c for c in COLUMNAS_PATRONES if c in df.columns]))
 
+    # Asegura que existan todas las columnas que se usaran en plots.py
     if "es_cine_comercial" not in df.columns:
         df["es_cine_comercial"] = True
-    df["es_cine_comercial"] = df["es_cine_comercial"].fillna(False).astype(bool)
-
     if "en_centro_comercial" not in df.columns:
         df["en_centro_comercial"] = False
-    df["en_centro_comercial"] = df["en_centro_comercial"].fillna(False).astype(bool)
-
+    df["es_cine_comercial"] = a_booleano(df["es_cine_comercial"])
+    df["en_centro_comercial"] = a_booleano(df["en_centro_comercial"])
     for col in ("cadena", "mall", "formato"):
         if col not in df.columns:
             df[col] = None
 
-    if solo_comerciales:
-        df = df[df["es_cine_comercial"]].copy()
-
-    return df.reset_index(drop=True)
-
-
-def _cadena_mas_frecuente(serie):
-    limpia = serie.dropna().astype(str).str.strip()
-    limpia = limpia[limpia != ""]
-    if limpia.empty:
-        return "Sin cadena"
-    return str(limpia.value_counts().index[0])
-
-
-def integrar_distritos_cines(distritos_df, cines_df, solo_comerciales=True):
-    """Cruza la población distrital con el conteo de cines y calcula indicadores base."""
-    base = distritos_df.copy()
-    base["distrito"] = base["distrito"].astype(str).str.strip()
-    base["poblacion"] = pd.to_numeric(base["poblacion"], errors="coerce")
-    if base["poblacion"].isna().any() or (base["poblacion"] <= 0).any():
-        raise ValueError("La columna 'poblacion' debe tener valores numéricos positivos.")
-
-    cines = preparar_cines(cines_df, solo_comerciales=solo_comerciales)
-
-    if cines.empty:
-        agregado = pd.DataFrame(
-            columns=["distrito", "num_cines", "cines_en_mall", "cadenas_distintas", "cadena_principal"]
-        )
-    else:
-        agregado = (
-            cines.groupby("distrito", as_index=False)
-            .agg(
-                num_cines=("distrito", "size"),
-                cines_en_mall=("en_centro_comercial", lambda s: int(s.sum())),
-                cadenas_distintas=("cadena", lambda s: int(s.dropna().nunique())),
-                cadena_principal=("cadena", _cadena_mas_frecuente),
-            )
-        )
-
-    integrado = base.merge(agregado, on="distrito", how="left")
-    for col in ("num_cines", "cines_en_mall", "cadenas_distintas"):
-        integrado[col] = integrado[col].fillna(0).astype(int)
-    integrado["cadena_principal"] = integrado["cadena_principal"].fillna("Sin oferta")
-
-    integrado["cines_por_100k"] = (integrado["num_cines"] / integrado["poblacion"]) * 100_000
-    # Se suma 1 al denominador para evitar división por cero en distritos sin cines
-    integrado["hab_por_cine"] = integrado["poblacion"] / (integrado["num_cines"] + 1)
-
-    return integrado.reset_index(drop=True)
-
-
-def _nivel_prioridad(indice):
-    if indice >= 50:
-        return "Alta"
-    if indice >= 15:
-        return "Media"
-    return "Baja"
-
-
-def calcular_indice_oportunidad(distritos_integrados_df):
-    """Calcula el índice de oportunidad (0 a 100) y ordena el ranking de distritos."""
-    df = distritos_integrados_df.copy()
-    if df.empty:
-        df["indice_oportunidad"] = pd.Series(dtype=float)
-        df["prioridad"] = pd.Series(dtype="object")
-        return df
-
-    if "hab_por_cine" not in df.columns:
-        df["hab_por_cine"] = df["poblacion"] / (df["num_cines"] + 1)
-
-    max_demanda = float(df["hab_por_cine"].max())
-    if max_demanda > 0:
-        df["indice_oportunidad"] = (df["hab_por_cine"] / max_demanda) * 100.0
-    else:
-        df["indice_oportunidad"] = 0.0
-
-    df["prioridad"] = df["indice_oportunidad"].apply(_nivel_prioridad)
-    df = df.sort_values(
-        by=["indice_oportunidad", "poblacion"],
-        ascending=[False, False],
-    ).reset_index(drop=True)
-    df["ranking"] = df.index + 1
-    return df
-
-
-def resumen_por_zona(distritos_oportunidad_df):
-    """Agrupa población, cines e índice promedio según el tipo de zona."""
-    if distritos_oportunidad_df.empty or "tipo_zona" not in distritos_oportunidad_df.columns:
-        return pd.DataFrame(
-            columns=["tipo_zona", "num_distritos", "poblacion_total", "total_cines", "cines_por_100k_zona", "indice_promedio"]
-        )
-
-    resumen = (
-        distritos_oportunidad_df.groupby("tipo_zona", as_index=False)
-        .agg(
-            num_distritos=("distrito", "count"),
-            poblacion_total=("poblacion", "sum"),
-            total_cines=("num_cines", "sum"),
-            indice_promedio=("indice_oportunidad", "mean"),
-        )
-    )
-    resumen["cines_por_100k_zona"] = (resumen["total_cines"] / resumen["poblacion_total"]) * 100_000
-    return resumen.sort_values("indice_promedio", ascending=False).reset_index(drop=True)
-
-
-def resumen_cadenas(cines_df, solo_comerciales=True):
-    """Calcula la cantidad de locales y participación porcentual por cadena."""
-    cines = preparar_cines(cines_df, solo_comerciales=solo_comerciales)
-    if cines.empty:
-        return pd.DataFrame(columns=["cadena", "locales", "participacion_pct"])
-
-    serie = cines["cadena"].fillna("Sin cadena / Independiente").replace("", "Sin cadena / Independiente")
-    tabla = serie.value_counts().rename_axis("cadena").reset_index(name="locales")
-    total = int(tabla["locales"].sum())
-    tabla["participacion_pct"] = (tabla["locales"] / total) * 100.0 if total > 0 else 0.0
-    return tabla
-
-
-def resumen_generos(peliculas_df, min_votos=5):
-    """Resume frecuencia total y calificaciones por género sin sesgar con estrenos sin votos."""
-    df = limpiar_peliculas(peliculas_df)
-    columnas = ["genero", "peliculas", "con_votos", "calificacion_promedio", "calificacion_mediana"]
-
-    if df.empty or "generos" not in df.columns:
-        return pd.DataFrame(columns=columnas)
-
-    # En TMDB un estreno sin reseñas trae 0.0; se pasa a NaN para no bajar el promedio ni la mediana
-    if "vote_count" in df.columns and min_votos > 0:
-        df["calif_valida"] = df["vote_average"].where(df["vote_count"] >= min_votos)
-    else:
-        df["calif_valida"] = df["vote_average"]
-
-    explotado = df.explode("generos").dropna(subset=["generos"])
-    explotado = explotado[explotado["generos"].astype(str).str.strip() != ""]
-    if explotado.empty:
-        return pd.DataFrame(columns=columnas)
-
-    tabla = (
-        explotado.groupby("generos", as_index=False)
-        .agg(
-            peliculas=("generos", "size"),
-            con_votos=("calif_valida", lambda s: int(s.notna().sum())),
-            calificacion_promedio=("calif_valida", "mean"),
-            calificacion_mediana=("calif_valida", "median"),
-        )
-        .rename(columns={"generos": "genero"})
-        .sort_values(by=["peliculas", "calificacion_promedio"], ascending=[False, False], na_position="last")
-        .reset_index(drop=True)
-    )
-    return tabla
-
-
-def top_peliculas(peliculas_df, min_votos=5, top_n=10, ordenar_por="vote_average"):
-    """Devuelve las películas mejor posicionadas que cumplen el mínimo de votos."""
-    df = limpiar_peliculas(peliculas_df)
-    if df.empty:
-        return df
-
-    if "vote_count" in df.columns and min_votos > 0:
-        df = df[df["vote_count"] >= min_votos]
-
-    cols_orden = [c for c in (ordenar_por, "vote_count", "popularity") if c in df.columns]
-    if cols_orden:
-        df = df.sort_values(by=cols_orden, ascending=[False] * len(cols_orden))
-
-    return df.head(top_n).reset_index(drop=True)
-
-
-def ejecutar_pipeline_procesamiento(distritos_df, cines_df, peliculas_df, min_votos_peliculas=5):
-    """Ejecuta limpieza, integración y tablas resumen del análisis."""
-    peliculas_limpias = limpiar_peliculas(peliculas_df)
-    cines_preparados = preparar_cines(cines_df, solo_comerciales=False)
-    cines_comerciales = cines_preparados[cines_preparados["es_cine_comercial"]].reset_index(drop=True)
-
-    integrado = integrar_distritos_cines(distritos_df, cines_preparados, solo_comerciales=True)
-    distritos_oportunidad = calcular_indice_oportunidad(integrado)
-
-    return {
-        "peliculas_limpias": peliculas_limpias,
-        "cines_preparados": cines_preparados,
-        "cines_comerciales": cines_comerciales,
-        "distritos_oportunidad": distritos_oportunidad,
-        "resumen_zona": resumen_por_zona(distritos_oportunidad),
-        "resumen_cadenas": resumen_cadenas(cines_preparados, solo_comerciales=True),
-        "resumen_generos": resumen_generos(peliculas_limpias, min_votos=min_votos_peliculas),
-        "top_peliculas": top_peliculas(peliculas_limpias, min_votos=min_votos_peliculas),
-    }
+    # Marca los posibles duplicados
+    df = marcar_duplicados_cercanos(df)
+    if quitar_duplicados_cercanos: # Elimina si se activa la funcion
+        df = df[~df["posible_duplicado"]]
+    return df.reset_index(drop=True) # Resetea el index
