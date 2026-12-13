@@ -12,7 +12,7 @@ Proyecto: Oferta de cines por distrito + cartelera vigente (Lima Metropolitana).
 
 | Integrante | Rol | N.º de usos | Herramienta |
 |---|---|---|---|
-| I1 · Sánchez Cáceres Danuska Brunela | Repositorio, consulta a TMDB y manejo de errores | [completar] | [completar] |
+| I1 · Sánchez Cáceres Danuska Brunela | Repositorio, consulta a TMDB y manejo de errores | 4 | Claude (Anthropic) |
 | I2 · Quinto Pinedo Orlando Alfredo Ruben | Cines, población, expresiones regulares y bitácora | 3 | Claude (Anthropic) |
 | I3 · Benavides Pezo Jaime Emilio | Procesamiento, métricas, índice de oportunidad y reporte técnico | [completar] | [completar] |
 | I4 · Diaz Pasache Sebastian Mauricio | Gráficos, notebook principal, README y storyboard | 4 | Gemini (Google) |
@@ -20,7 +20,31 @@ Proyecto: Oferta de cines por distrito + cartelera vigente (Lima Metropolitana).
 ## 3. Registro detallado
 
 ### Integrante 1 · Sánchez Cáceres Danuska Brunela
-[completar usos, o escribir "No se usó IA generativa"]
+Herramienta: Claude (Anthropic).
+ 
+**I1-01 · Organización del proyecto** · Fecha: 2026-12-09
+- **Pedido:** cómo organizar el proyecto para separar la consulta a la API del resto del código.
+- **Respuesta de la IA:** estructura con `src/`, `tests/`, `notebooks/`, `datos/`, `.env.example` y `.gitignore`.
+- **Decisión:** aceptada.
+- **Verificación:** se contrastó con buenas prácticas de proyectos de datos. Ajuste: ordenar `datos/` en subcarpetas o ignorarla si es pesada.
+ 
+**I1-02 · División del código en módulos** · Fecha: 2026-12-09
+- **Pedido:** si convenía dividir el código en varios archivos y clases o dejarlo en un solo script.
+- **Respuesta de la IA:** módulos con responsabilidades claras para trabajar en paralelo y probar por separado, sin abstracciones excesivas.
+- **Decisión:** aceptada.
+- **Verificación:** se consideró acertada. Ajuste: no hace falta una clase para todo; bastan funciones en módulos separados.
+ 
+**I1-03 · Consulta con token y errores de conexión** · Fecha: 2026-12-09
+- **Pedido:** cómo manejar errores de conexión al consultar una API con token usando `requests`.
+- **Respuesta de la IA:** token desde variables de entorno, un cliente central que capture errores de conexión y timeout, y validación del estado HTTP y del formato de la respuesta.
+- **Decisión:** aceptada, con detalles agregados.
+- **Verificación:** enfoque correcto. Se agregó definir siempre un `timeout`, capturar excepciones específicas de `requests`, usar `raise_for_status()` y leer el JSON dentro de un `try/except`.
+ 
+**I1-04 · Revisión rápida al integrar cambios** · Fecha: 2026-12-09
+- **Pedido:** cómo evitar que lo que ya funciona se rompa cuando otro integrante sube cambios.
+- **Respuesta de la IA:** carpeta `tests/` y correr `pytest` antes de integrar.
+- **Decisión:** aceptada, con detalles agregados.
+- **Verificación:** útil para evitar regresiones. Se agregó simular la respuesta HTTP en las pruebas, para no depender de internet ni de la cuota del token.
 
 ### Integrante 2 · Quinto Pinedo Orlando Alfredo Ruben
 Herramienta: Claude (Anthropic).
@@ -76,11 +100,12 @@ Herramienta: Gemini (Google).
 - **Verificación:** revisé el texto y lo validé en mi PC antes de pasarlo a la rama.
 
 ## 4. Ejemplos de verificación de respuestas de la IA
-1. **I2:** la primera versión de los módulos de cines usaba una clase que no existía en el código de I1. Se detectó al integrarla y se rehízo sobre el `ClienteAPI` real.
-2. **I4:** el borrador de `processing.py` filtraba mal las películas con pocos votos: los estrenos sin reseñas bajaban la mediana a 0. Se corrigió el filtro y se comprobó ejecutando el código y las pruebas en pytest antes de pasarlo a la rama.
+1. **I1:** la IA recomendó correr `pytest` antes de integrar cambios, pero al revisarlo se vio que las pruebas de la consulta a la API dependerían de internet y de la cuota del token. Se anotó el ajuste de simular la respuesta HTTP (con `unittest.mock` o `responses`) y dejar las pruebas contra la API real para chequeos puntuales.
+2. **I2:** la IA explicó el error "Python was not found" y los pasos para arreglarlo. Esos pasos se comprobaron en la terminal (PowerShell) del equipo, y se corrigieron los problemas hasta que el código pudo leer los datos.
+4. **I4:** el borrador de `processing.py` filtraba mal las películas con pocos votos: los estrenos sin reseñas bajaban la mediana a 0. Se corrigió el filtro y se comprobó ejecutando el código y las pruebas en pytest antes de pasarlo a la rama.
 
 ## 5. Reflexión sobre autoría y responsabilidad
-- **I1:** [completar]
+- **I1:** Usé la IA como apoyo para organizar el proyecto, estructurar la consulta a la API y proteger lo que ya funcionaba. Las respuestas iban en buena dirección, pero al revisarlas faltaban detalles importantes, como definir siempre un `timeout` y simular la API en las pruebas. Las decisiones fueron mías y del equipo, y puedo explicar el código de mi parte.
 - **I2:** Usé Claude como apoyo para borradores y para entender errores. La primera versión no encajaba con el código del equipo y la rechazamos. Las decisiones fueron del equipo y yo explico mis módulos.
 - **I3:** [completar]
 - **I4:** Usé Gemini como apoyo para adaptar los gráficos, manejar errores de red, probar el flujo y revisar la documentación. Todo el código lo ejecuté, revisé y validé en mi PC antes de pasarlo a la rama, y soy responsable de explicarlo en la sustentación.
