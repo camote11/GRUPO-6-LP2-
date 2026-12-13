@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_e2030c429177e1a553726acced317fcc {
+                    position: relative;
+                    width: 100.0vw;
+                    height: 100.0vh;
+
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>/*
+ * Glyphicons Halflings -- the icon font used by folium's default Awesome Markers
+ * (Icon(prefix="glyphicon")). Extracted from Bootstrap 3's glyphicon rules only.
+ *
+ * folium previously loaded netdna's bootstrap-glyphicons.css, which despite its
+ * name ships a full Bootstrap-3 base stylesheet (normalize reset + global `body`
+ * rules) that leaked onto the host page (GH-1820). This file provides just the
+ * @font-face and .glyphicon/.glyphicon-* rules needed for the markers, with no
+ * page-wide side effects. Font files are served from jsDelivr.
+ */
+@font-face{font-family:'Glyphicons Halflings';src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot');src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot?#iefix') format('embedded-opentype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.woff') format('woff'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.ttf') format('truetype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.svg#glyphicons-halflingsregular') format('svg');}.glyphicon{position:relative;top:1px;display:inline-block;font-family:'Glyphicons Halflings';font-style:normal;font-weight:normal;line-height:1;-webkit-font-smoothing:antialiased;}
+.glyphicon-asterisk:before{content:"\2a";}
+.glyphicon-plus:before{content:"\2b";}
+.glyphicon-euro:before{content:"\20ac";}
+.glyphicon-minus:before{content:"\2212";}
+.glyphicon-cloud:before{content:"\2601";}
+.glyphicon-envelope:before{content:"\2709";}
+.glyphicon-pencil:before{content:"\270f";}
+.glyphicon-glass:before{content:"\e001";}
+.glyphicon-music:before{content:"\e002";}
+.glyphicon-search:before{content:"\e003";}
+.glyphicon-heart:before{content:"\e005";}
+.glyphicon-star:before{content:"\e006";}
+.glyphicon-star-empty:before{content:"\e007";}
+.glyphicon-user:before{content:"\e008";}
+.glyphicon-film:before{content:"\e009";}
+.glyphicon-th-large:before{content:"\e010";}
+.glyphicon-th:before{content:"\e011";}
+.glyphicon-th-list:before{content:"\e012";}
+.glyphicon-ok:before{content:"\e013";}
+.glyphicon-remove:before{content:"\e014";}
+.glyphicon-zoom-in:before{content:"\e015";}
+.glyphicon-zoom-out:before{content:"\e016";}
+.glyphicon-off:before{content:"\e017";}
+.glyphicon-signal:before{content:"\e018";}
+.glyphicon-cog:before{content:"\e019";}
+.glyphicon-trash:before{content:"\e020";}
+.glyphicon-home:before{content:"\e021";}
+.glyphicon-file:before{content:"\e022";}
+.glyphicon-time:before{content:"\e023";}
+.glyphicon-road:before{content:"\e024";}
+.glyphicon-download-alt:before{content:"\e025";}
+.glyphicon-download:before{content:"\e026";}
+.glyphicon-upload:before{content:"\e027";}
+.glyphicon-inbox:before{content:"\e028";}
+.glyphicon-play-circle:before{content:"\e029";}
+.glyphicon-repeat:before{content:"\e030";}
+.glyphicon-refresh:before{content:"\e031";}
+.glyphicon-list-alt:before{content:"\e032";}
+.glyphicon-flag:before{content:"\e034";}
+.glyphicon-headphones:before{content:"\e035";}
+.glyphicon-volume-off:before{content:"\e036";}
+.glyphicon-volume-down:before{content:"\e037";}
+.glyphicon-volume-up:before{content:"\e038";}
+.glyphicon-qrcode:before{content:"\e039";}
+.glyphicon-barcode:before{content:"\e040";}
+.glyphicon-tag:before{content:"\e041";}
+.glyphicon-tags:before{content:"\e042";}
+.glyphicon-book:before{content:"\e043";}
+.glyphicon-print:before{content:"\e045";}
+.glyphicon-font:before{content:"\e047";}
+.glyphicon-bold:before{content:"\e048";}
+.glyphicon-italic:before{content:"\e049";}
+.glyphicon-text-height:before{content:"\e050";}
+.glyphicon-text-width:before{content:"\e051";}
+.glyphicon-align-left:before{content:"\e052";}
+.glyphicon-align-center:before{content:"\e053";}
+.glyphicon-align-right:before{content:"\e054";}
+.glyphicon-align-justify:before{content:"\e055";}
+.glyphicon-list:before{content:"\e056";}
+.glyphicon-indent-left:before{content:"\e057";}
+.glyphicon-indent-right:before{content:"\e058";}
+.glyphicon-facetime-video:before{content:"\e059";}
+.glyphicon-picture:before{content:"\e060";}
+.glyphicon-map-marker:before{content:"\e062";}
+.glyphicon-adjust:before{content:"\e063";}
+.glyphicon-tint:before{content:"\e064";}
+.glyphicon-edit:before{content:"\e065";}
+.glyphicon-share:before{content:"\e066";}
+.glyphicon-check:before{content:"\e067";}
+.glyphicon-move:before{content:"\e068";}
+.glyphicon-step-backward:before{content:"\e069";}
+.glyphicon-fast-backward:before{content:"\e070";}
+.glyphicon-backward:before{content:"\e071";}
+.glyphicon-play:before{content:"\e072";}
+.glyphicon-pause:before{content:"\e073";}
+.glyphicon-stop:before{content:"\e074";}
+.glyphicon-forward:before{content:"\e075";}
+.glyphicon-fast-forward:before{content:"\e076";}
+.glyphicon-step-forward:before{content:"\e077";}
+.glyphicon-eject:before{content:"\e078";}
+.glyphicon-chevron-left:before{content:"\e079";}
+.glyphicon-chevron-right:before{content:"\e080";}
+.glyphicon-plus-sign:before{content:"\e081";}
+.glyphicon-minus-sign:before{content:"\e082";}
+.glyphicon-remove-sign:before{content:"\e083";}
+.glyphicon-ok-sign:before{content:"\e084";}
+.glyphicon-question-sign:before{content:"\e085";}
+.glyphicon-info-sign:before{content:"\e086";}
+.glyphicon-screenshot:before{content:"\e087";}
+.glyphicon-remove-circle:before{content:"\e088";}
+.glyphicon-ok-circle:before{content:"\e089";}
+.glyphicon-ban-circle:before{content:"\e090";}
+.glyphicon-arrow-left:before{content:"\e091";}
+.glyphicon-arrow-right:before{content:"\e092";}
+.glyphicon-arrow-up:before{content:"\e093";}
+.glyphicon-arrow-down:before{content:"\e094";}
+.glyphicon-share-alt:before{content:"\e095";}
+.glyphicon-resize-full:before{content:"\e096";}
+.glyphicon-resize-small:before{content:"\e097";}
+.glyphicon-exclamation-sign:before{content:"\e101";}
+.glyphicon-gift:before{content:"\e102";}
+.glyphicon-leaf:before{content:"\e103";}
+.glyphicon-eye-open:before{content:"\e105";}
+.glyphicon-eye-close:before{content:"\e106";}
+.glyphicon-warning-sign:before{content:"\e107";}
+.glyphicon-plane:before{content:"\e108";}
+.glyphicon-random:before{content:"\e110";}
+.glyphicon-comment:before{content:"\e111";}
+.glyphicon-magnet:before{content:"\e112";}
+.glyphicon-chevron-up:before{content:"\e113";}
+.glyphicon-chevron-down:before{content:"\e114";}
+.glyphicon-retweet:before{content:"\e115";}
+.glyphicon-shopping-cart:before{content:"\e116";}
+.glyphicon-folder-close:before{content:"\e117";}
+.glyphicon-folder-open:before{content:"\e118";}
+.glyphicon-resize-vertical:before{content:"\e119";}
+.glyphicon-resize-horizontal:before{content:"\e120";}
+.glyphicon-hdd:before{content:"\e121";}
+.glyphicon-bullhorn:before{content:"\e122";}
+.glyphicon-certificate:before{content:"\e124";}
+.glyphicon-thumbs-up:before{content:"\e125";}
+.glyphicon-thumbs-down:before{content:"\e126";}
+.glyphicon-hand-right:before{content:"\e127";}
+.glyphicon-hand-left:before{content:"\e128";}
+.glyphicon-hand-up:before{content:"\e129";}
+.glyphicon-hand-down:before{content:"\e130";}
+.glyphicon-circle-arrow-right:before{content:"\e131";}
+.glyphicon-circle-arrow-left:before{content:"\e132";}
+.glyphicon-circle-arrow-up:before{content:"\e133";}
+.glyphicon-circle-arrow-down:before{content:"\e134";}
+.glyphicon-globe:before{content:"\e135";}
+.glyphicon-tasks:before{content:"\e137";}
+.glyphicon-filter:before{content:"\e138";}
+.glyphicon-fullscreen:before{content:"\e140";}
+.glyphicon-dashboard:before{content:"\e141";}
+.glyphicon-heart-empty:before{content:"\e143";}
+.glyphicon-link:before{content:"\e144";}
+.glyphicon-phone:before{content:"\e145";}
+.glyphicon-usd:before{content:"\e148";}
+.glyphicon-gbp:before{content:"\e149";}
+.glyphicon-sort:before{content:"\e150";}
+.glyphicon-sort-by-alphabet:before{content:"\e151";}
+.glyphicon-sort-by-alphabet-alt:before{content:"\e152";}
+.glyphicon-sort-by-order:before{content:"\e153";}
+.glyphicon-sort-by-order-alt:before{content:"\e154";}
+.glyphicon-sort-by-attributes:before{content:"\e155";}
+.glyphicon-sort-by-attributes-alt:before{content:"\e156";}
+.glyphicon-unchecked:before{content:"\e157";}
+.glyphicon-expand:before{content:"\e158";}
+.glyphicon-collapse-down:before{content:"\e159";}
+.glyphicon-collapse-up:before{content:"\e160";}
+.glyphicon-log-in:before{content:"\e161";}
+.glyphicon-flash:before{content:"\e162";}
+.glyphicon-log-out:before{content:"\e163";}
+.glyphicon-new-window:before{content:"\e164";}
+.glyphicon-record:before{content:"\e165";}
+.glyphicon-save:before{content:"\e166";}
+.glyphicon-open:before{content:"\e167";}
+.glyphicon-saved:before{content:"\e168";}
+.glyphicon-import:before{content:"\e169";}
+.glyphicon-export:before{content:"\e170";}
+.glyphicon-send:before{content:"\e171";}
+.glyphicon-floppy-disk:before{content:"\e172";}
+.glyphicon-floppy-saved:before{content:"\e173";}
+.glyphicon-floppy-remove:before{content:"\e174";}
+.glyphicon-floppy-save:before{content:"\e175";}
+.glyphicon-floppy-open:before{content:"\e176";}
+.glyphicon-credit-card:before{content:"\e177";}
+.glyphicon-transfer:before{content:"\e178";}
+.glyphicon-cutlery:before{content:"\e179";}
+.glyphicon-header:before{content:"\e180";}
+.glyphicon-compressed:before{content:"\e181";}
+.glyphicon-earphone:before{content:"\e182";}
+.glyphicon-phone-alt:before{content:"\e183";}
+.glyphicon-tower:before{content:"\e184";}
+.glyphicon-stats:before{content:"\e185";}
+.glyphicon-sd-video:before{content:"\e186";}
+.glyphicon-hd-video:before{content:"\e187";}
+.glyphicon-subtitles:before{content:"\e188";}
+.glyphicon-sound-stereo:before{content:"\e189";}
+.glyphicon-sound-dolby:before{content:"\e190";}
+.glyphicon-sound-5-1:before{content:"\e191";}
+.glyphicon-sound-6-1:before{content:"\e192";}
+.glyphicon-sound-7-1:before{content:"\e193";}
+.glyphicon-copyright-mark:before{content:"\e194";}
+.glyphicon-registration-mark:before{content:"\e195";}
+.glyphicon-cloud-download:before{content:"\e197";}
+.glyphicon-cloud-upload:before{content:"\e198";}
+.glyphicon-tree-conifer:before{content:"\e199";}
+.glyphicon-tree-deciduous:before{content:"\e200";}
+.glyphicon-briefcase:before{content:"\1f4bc";}
+.glyphicon-calendar:before{content:"\1f4c5";}
+.glyphicon-pushpin:before{content:"\1f4cc";}
+.glyphicon-paperclip:before{content:"\1f4ce";}
+.glyphicon-camera:before{content:"\1f4f7";}
+.glyphicon-lock:before{content:"\1f512";}
+.glyphicon-bell:before{content:"\1f514";}
+.glyphicon-bookmark:before{content:"\1f516";}
+.glyphicon-fire:before{content:"\1f525";}
+.glyphicon-wrench:before{content:"\1f527";}
+</style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_e2030c429177e1a553726acced317fcc" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_e2030c429177e1a553726acced317fcc = L.map(
+                "map_e2030c429177e1a553726acced317fcc",
+                {
+                    center: [-12.07, -77.01],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 11,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_dd0c571e7d1df134d97bb8d0ddadd833 = L.tileLayer(
+                "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 20,
+  "maxNativeZoom": 20,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
+  "subdomains": "abcd",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_dd0c571e7d1df134d97bb8d0ddadd833.addTo(map_e2030c429177e1a553726acced317fcc);
+        
+    
+            var feature_group_c2866bd82797f640cebe61fbb116c95a = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_c60b5798bc0ebabe8a62d46f6e052b56 = L.circleMarker(
+                [-12.1211, -77.0293],
+                {"bubblingMouseEvents": true, "color": "#e76f51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e76f51", "fillOpacity": 0.65, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7.7461072032123415, "stroke": true, "weight": 3}
+            ).addTo(feature_group_c2866bd82797f640cebe61fbb116c95a);
+        
+    
+        var popup_f0d7d14ae20b7ae5e601674a292215a9 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_bf87f646a518f88c9603b1d9d7f6db3d = $(`<div id="html_bf87f646a518f88c9603b1d9d7f6db3d" style="width: 100.0%; height: 100.0%;"><b>Miraflores</b> (turístico/céntrico)<br>Población: 99,337 hab.<br>Cines registrados: 4<br>Índice de oportunidad: 5.74</div>`)[0];
+                popup_f0d7d14ae20b7ae5e601674a292215a9.setContent(html_bf87f646a518f88c9603b1d9d7f6db3d);
+            
+        
+
+        circle_marker_c60b5798bc0ebabe8a62d46f6e052b56.bindPopup(popup_f0d7d14ae20b7ae5e601674a292215a9)
+        ;
+
+        
+    
+    
+            circle_marker_c60b5798bc0ebabe8a62d46f6e052b56.bindTooltip(
+                `<div>
+                     Miraflores — Índice: 5.74
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_3301e4d24166b22d009fced2aa2acecb = L.circleMarker(
+                [-12.0977, -77.0365],
+                {"bubblingMouseEvents": true, "color": "#e76f51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e76f51", "fillOpacity": 0.65, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7.339278475100987, "stroke": true, "weight": 3}
+            ).addTo(feature_group_c2866bd82797f640cebe61fbb116c95a);
+        
+    
+        var popup_4ae182fa1eff785b56e7b2363c97c9a1 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_d4749096f379e29cfeaf23139b68c6a5 = $(`<div id="html_d4749096f379e29cfeaf23139b68c6a5" style="width: 100.0%; height: 100.0%;"><b>San Isidro</b> (turístico/céntrico)<br>Población: 54,206 hab.<br>Cines registrados: 5<br>Índice de oportunidad: 2.61</div>`)[0];
+                popup_4ae182fa1eff785b56e7b2363c97c9a1.setContent(html_d4749096f379e29cfeaf23139b68c6a5);
+            
+        
+
+        circle_marker_3301e4d24166b22d009fced2aa2acecb.bindPopup(popup_4ae182fa1eff785b56e7b2363c97c9a1)
+        ;
+
+        
+    
+    
+            circle_marker_3301e4d24166b22d009fced2aa2acecb.bindTooltip(
+                `<div>
+                     San Isidro — Índice: 2.61
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_cfa5c36069f540d2a31e0c8d9e5500a8 = L.circleMarker(
+                [-12.1492, -77.0218],
+                {"bubblingMouseEvents": true, "color": "#e76f51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e76f51", "fillOpacity": 0.65, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7.563014747302587, "stroke": true, "weight": 3}
+            ).addTo(feature_group_c2866bd82797f640cebe61fbb116c95a);
+        
+    
+        var popup_1ac20af7e741f48c297e6cc33881579f = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_cb4adefa9725000d0ddafb871e66cf9e = $(`<div id="html_cb4adefa9725000d0ddafb871e66cf9e" style="width: 100.0%; height: 100.0%;"><b>Barranco</b> (turístico/céntrico)<br>Población: 29,984 hab.<br>Cines registrados: 1<br>Índice de oportunidad: 4.33</div>`)[0];
+                popup_1ac20af7e741f48c297e6cc33881579f.setContent(html_cb4adefa9725000d0ddafb871e66cf9e);
+            
+        
+
+        circle_marker_cfa5c36069f540d2a31e0c8d9e5500a8.bindPopup(popup_1ac20af7e741f48c297e6cc33881579f)
+        ;
+
+        
+    
+    
+            circle_marker_cfa5c36069f540d2a31e0c8d9e5500a8.bindTooltip(
+                `<div>
+                     Barranco — Índice: 4.33
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_8714f323875d568fa079e27756d1b899 = L.circleMarker(
+                [-12.097, -76.9992],
+                {"bubblingMouseEvents": true, "color": "#e76f51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e76f51", "fillOpacity": 0.65, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7.700563796648034, "stroke": true, "weight": 3}
+            ).addTo(feature_group_c2866bd82797f640cebe61fbb116c95a);
+        
+    
+        var popup_5a3a893e6888c96264f47a8586318c9a = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_015db6d22a008cf9f2f5a3bcf3f37da6 = $(`<div id="html_015db6d22a008cf9f2f5a3bcf3f37da6" style="width: 100.0%; height: 100.0%;"><b>San Borja</b> (turístico/céntrico)<br>Población: 111,928 hab.<br>Cines registrados: 5<br>Índice de oportunidad: 5.39</div>`)[0];
+                popup_5a3a893e6888c96264f47a8586318c9a.setContent(html_015db6d22a008cf9f2f5a3bcf3f37da6);
+            
+        
+
+        circle_marker_8714f323875d568fa079e27756d1b899.bindPopup(popup_5a3a893e6888c96264f47a8586318c9a)
+        ;
+
+        
+    
+    
+            circle_marker_8714f323875d568fa079e27756d1b899.bindTooltip(
+                `<div>
+                     San Borja — Índice: 5.39
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_e5467ff37a523cc77864fcb1984ee3bd = L.circleMarker(
+                [-12.1384, -76.9902],
+                {"bubblingMouseEvents": true, "color": "#e76f51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e76f51", "fillOpacity": 0.65, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9.472217584100068, "stroke": true, "weight": 3}
+            ).addTo(feature_group_c2866bd82797f640cebe61fbb116c95a);
+        
+    
+        var popup_daaf8f3e21c538c8cdedd12ca7fe0d88 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_ea7362f48a0f37da6a795d479493262b = $(`<div id="html_ea7362f48a0f37da6a795d479493262b" style="width: 100.0%; height: 100.0%;"><b>Santiago de Surco</b> (turístico/céntrico)<br>Población: 329,152 hab.<br>Cines registrados: 4<br>Índice de oportunidad: 19.02</div>`)[0];
+                popup_daaf8f3e21c538c8cdedd12ca7fe0d88.setContent(html_ea7362f48a0f37da6a795d479493262b);
+            
+        
+
+        circle_marker_e5467ff37a523cc77864fcb1984ee3bd.bindPopup(popup_daaf8f3e21c538c8cdedd12ca7fe0d88)
+        ;
+
+        
+    
+    
+            circle_marker_e5467ff37a523cc77864fcb1984ee3bd.bindTooltip(
+                `<div>
+                     Santiago de Surco — Índice: 19.02
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_0d80fe7a6622ebe936e565b851436b5c = L.circleMarker(
+                [-12.0464, -77.0428],
+                {"bubblingMouseEvents": true, "color": "#e76f51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e76f51", "fillOpacity": 0.65, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9.015556743171608, "stroke": true, "weight": 3}
+            ).addTo(feature_group_c2866bd82797f640cebe61fbb116c95a);
+        
+    
+        var popup_19f94958b779be292da3cf7ed6c9e7d9 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_e0a4b1607f79856b27266aa0bb4eb154 = $(`<div id="html_e0a4b1607f79856b27266aa0bb4eb154" style="width: 100.0%; height: 100.0%;"><b>Cercado de Lima</b> (turístico/céntrico)<br>Población: 268,352 hab.<br>Cines registrados: 4<br>Índice de oportunidad: 15.50</div>`)[0];
+                popup_19f94958b779be292da3cf7ed6c9e7d9.setContent(html_e0a4b1607f79856b27266aa0bb4eb154);
+            
+        
+
+        circle_marker_0d80fe7a6622ebe936e565b851436b5c.bindPopup(popup_19f94958b779be292da3cf7ed6c9e7d9)
+        ;
+
+        
+    
+    
+            circle_marker_0d80fe7a6622ebe936e565b851436b5c.bindTooltip(
+                `<div>
+                     Cercado de Lima — Índice: 15.50
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_dad12b9ab08301113ab481bf965550b3 = L.circleMarker(
+                [-12.0789, -76.9439],
+                {"bubblingMouseEvents": true, "color": "#e76f51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e76f51", "fillOpacity": 0.65, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7.829312611038089, "stroke": true, "weight": 3}
+            ).addTo(feature_group_c2866bd82797f640cebe61fbb116c95a);
+        
+    
+        var popup_36bc6865ac318f34048cc1183cdcd752 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_b9a6821772009a4cfba44792e25d5218 = $(`<div id="html_b9a6821772009a4cfba44792e25d5218" style="width: 100.0%; height: 100.0%;"><b>La Molina</b> (no céntrico)<br>Población: 132,498 hab.<br>Cines registrados: 5<br>Índice de oportunidad: 6.38</div>`)[0];
+                popup_36bc6865ac318f34048cc1183cdcd752.setContent(html_b9a6821772009a4cfba44792e25d5218);
+            
+        
+
+        circle_marker_dad12b9ab08301113ab481bf965550b3.bindPopup(popup_36bc6865ac318f34048cc1183cdcd752)
+        ;
+
+        
+    
+    
+            circle_marker_dad12b9ab08301113ab481bf965550b3.bindTooltip(
+                `<div>
+                     La Molina — Índice: 6.38
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_3ff375208867931f4611e2fc00213857 = L.circleMarker(
+                [-12.026, -76.9186],
+                {"bubblingMouseEvents": true, "color": "#e9c46a", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e9c46a", "fillOpacity": 0.65, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14.500804529631822, "stroke": true, "weight": 3}
+            ).addTo(feature_group_c2866bd82797f640cebe61fbb116c95a);
+        
+    
+        var popup_c30eede14dc2c8df3bbc45a80235169b = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_1eefc0d89eccfeafaeab34c45e938c4f = $(`<div id="html_1eefc0d89eccfeafaeab34c45e938c4f" style="width: 100.0%; height: 100.0%;"><b>Ate</b> (no céntrico)<br>Población: 599,196 hab.<br>Cines registrados: 2<br>Índice de oportunidad: 57.70</div>`)[0];
+                popup_c30eede14dc2c8df3bbc45a80235169b.setContent(html_1eefc0d89eccfeafaeab34c45e938c4f);
+            
+        
+
+        circle_marker_3ff375208867931f4611e2fc00213857.bindPopup(popup_c30eede14dc2c8df3bbc45a80235169b)
+        ;
+
+        
+    
+    
+            circle_marker_3ff375208867931f4611e2fc00213857.bindTooltip(
+                `<div>
+                     Ate — Índice: 57.70
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_2b1ecd80c43c24d8f985712206a678c6 = L.circleMarker(
+                [-12.0445, -76.9711],
+                {"bubblingMouseEvents": true, "color": "#e76f51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e76f51", "fillOpacity": 0.65, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9.31101931159996, "stroke": true, "weight": 3}
+            ).addTo(feature_group_c2866bd82797f640cebe61fbb116c95a);
+        
+    
+        var popup_279c43fc8eb3c50f5654294b765421c8 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_d9b939d26eab04f18379dcab49c22824 = $(`<div id="html_d9b939d26eab04f18379dcab49c22824" style="width: 100.0%; height: 100.0%;"><b>Santa Anita</b> (no céntrico)<br>Población: 184,614 hab.<br>Cines registrados: 2<br>Índice de oportunidad: 17.78</div>`)[0];
+                popup_279c43fc8eb3c50f5654294b765421c8.setContent(html_d9b939d26eab04f18379dcab49c22824);
+            
+        
+
+        circle_marker_2b1ecd80c43c24d8f985712206a678c6.bindPopup(popup_279c43fc8eb3c50f5654294b765421c8)
+        ;
+
+        
+    
+    
+            circle_marker_2b1ecd80c43c24d8f985712206a678c6.bindTooltip(
+                `<div>
+                     Santa Anita — Índice: 17.78
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_cd97ab3cc24f7fb428d05ab874226576 = L.circleMarker(
+                [-11.9888, -76.9997],
+                {"bubblingMouseEvents": true, "color": "#2a9d8f", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2a9d8f", "fillOpacity": 0.65, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 20.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_c2866bd82797f640cebe61fbb116c95a);
+        
+    
+        var popup_cecccfd72bd3781124d2f010315f5bd5 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_0fade2aee46437add50811f6bba58702 = $(`<div id="html_0fade2aee46437add50811f6bba58702" style="width: 100.0%; height: 100.0%;"><b>San Juan de Lurigancho</b> (no céntrico)<br>Población: 1,038,495 hab.<br>Cines registrados: 2<br>Índice de oportunidad: 100.00</div>`)[0];
+                popup_cecccfd72bd3781124d2f010315f5bd5.setContent(html_0fade2aee46437add50811f6bba58702);
+            
+        
+
+        circle_marker_cd97ab3cc24f7fb428d05ab874226576.bindPopup(popup_cecccfd72bd3781124d2f010315f5bd5)
+        ;
+
+        
+    
+    
+            circle_marker_cd97ab3cc24f7fb428d05ab874226576.bindTooltip(
+                `<div>
+                     San Juan de Lurigancho — Índice: 100.00
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_6434495b209d8e7e136017f5496c0379 = L.circleMarker(
+                [-11.9756, -77.0715],
+                {"bubblingMouseEvents": true, "color": "#e76f51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e76f51", "fillOpacity": 0.65, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9.447672063900164, "stroke": true, "weight": 3}
+            ).addTo(feature_group_c2866bd82797f640cebe61fbb116c95a);
+        
+    
+        var popup_0a21d54aa067d65915d724fae674fc17 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_da2d3a24c40d1edd2220dcd32bc503c0 = $(`<div id="html_da2d3a24c40d1edd2220dcd32bc503c0" style="width: 100.0%; height: 100.0%;"><b>Los Olivos</b> (no céntrico)<br>Población: 325,884 hab.<br>Cines registrados: 4<br>Índice de oportunidad: 18.83</div>`)[0];
+                popup_0a21d54aa067d65915d724fae674fc17.setContent(html_da2d3a24c40d1edd2220dcd32bc503c0);
+            
+        
+
+        circle_marker_6434495b209d8e7e136017f5496c0379.bindPopup(popup_0a21d54aa067d65915d724fae674fc17)
+        ;
+
+        
+    
+    
+            circle_marker_6434495b209d8e7e136017f5496c0379.bindTooltip(
+                `<div>
+                     Los Olivos — Índice: 18.83
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_25fd0d35d73399daabc65211eccab4b8 = L.circleMarker(
+                [-12.2128, -76.9392],
+                {"bubblingMouseEvents": true, "color": "#e76f51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e76f51", "fillOpacity": 0.65, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9.953679314777634, "stroke": true, "weight": 3}
+            ).addTo(feature_group_c2866bd82797f640cebe61fbb116c95a);
+        
+    
+        var popup_4b9712c4686bc0ed5f6416de4dc1af56 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_f26b467fda14908dc75e2b362ce3e66b = $(`<div id="html_f26b467fda14908dc75e2b362ce3e66b" style="width: 100.0%; height: 100.0%;"><b>Villa El Salvador</b> (no céntrico)<br>Población: 393,254 hab.<br>Cines registrados: 4<br>Índice de oportunidad: 22.72</div>`)[0];
+                popup_4b9712c4686bc0ed5f6416de4dc1af56.setContent(html_f26b467fda14908dc75e2b362ce3e66b);
+            
+        
+
+        circle_marker_25fd0d35d73399daabc65211eccab4b8.bindPopup(popup_4b9712c4686bc0ed5f6416de4dc1af56)
+        ;
+
+        
+    
+    
+            circle_marker_25fd0d35d73399daabc65211eccab4b8.bindTooltip(
+                `<div>
+                     Villa El Salvador — Índice: 22.72
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_c2866bd82797f640cebe61fbb116c95a.addTo(map_e2030c429177e1a553726acced317fcc);
+        
+    
+            var feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_117f803e4620f9c95ad86b270499a019 = L.circleMarker(
+                [-12.0060801, -77.0047883],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_1dc9f20009d9f039bf64a3f1c7eabf3c = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_176a9f56021592ef7d709555ff397d3c = $(`<div id="html_176a9f56021592ef7d709555ff397d3c" style="width: 100.0%; height: 100.0%;"><b>Cinestar Metro San Juan</b><br>Distrito: San Juan de Lurigancho<br>Cadena/Operador: cinestar<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_1dc9f20009d9f039bf64a3f1c7eabf3c.setContent(html_176a9f56021592ef7d709555ff397d3c);
+            
+        
+
+        circle_marker_117f803e4620f9c95ad86b270499a019.bindPopup(popup_1dc9f20009d9f039bf64a3f1c7eabf3c)
+        ;
+
+        
+    
+    
+            circle_marker_117f803e4620f9c95ad86b270499a019.bindTooltip(
+                `<div>
+                     Cinestar Metro San Juan (San Juan de Lurigancho)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_dcf792b1b45af103267fa1745bce9737 = L.circleMarker(
+                [-12.0494322, -77.0338878],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_9ac29e50b7ecf308c62f4eedd907bde1 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_a17792003e11682b11a96dbe61c9e330 = $(`<div id="html_a17792003e11682b11a96dbe61c9e330" style="width: 100.0%; height: 100.0%;"><b>Cine Excelsior</b><br>Distrito: Cercado de Lima<br>Cadena/Operador: nan<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_9ac29e50b7ecf308c62f4eedd907bde1.setContent(html_a17792003e11682b11a96dbe61c9e330);
+            
+        
+
+        circle_marker_dcf792b1b45af103267fa1745bce9737.bindPopup(popup_9ac29e50b7ecf308c62f4eedd907bde1)
+        ;
+
+        
+    
+    
+            circle_marker_dcf792b1b45af103267fa1745bce9737.bindTooltip(
+                `<div>
+                     Cine Excelsior (Cercado de Lima)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_7b446973e36b3e43798dfb0271e788c6 = L.circleMarker(
+                [-12.050696, -77.0348874],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_0dbe0169e50a02229802c953597e29fc = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_a79ac05f00c991e58285d9770afa92b7 = $(`<div id="html_a79ac05f00c991e58285d9770afa92b7" style="width: 100.0%; height: 100.0%;"><b>UVK Multicines</b><br>Distrito: Cercado de Lima<br>Cadena/Operador: uvk<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_0dbe0169e50a02229802c953597e29fc.setContent(html_a79ac05f00c991e58285d9770afa92b7);
+            
+        
+
+        circle_marker_7b446973e36b3e43798dfb0271e788c6.bindPopup(popup_0dbe0169e50a02229802c953597e29fc)
+        ;
+
+        
+    
+    
+            circle_marker_7b446973e36b3e43798dfb0271e788c6.bindTooltip(
+                `<div>
+                     UVK Multicines (Cercado de Lima)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_4246c5643a043c6934c91a4f26ad7ab3 = L.circleMarker(
+                [-12.0849103, -76.9757476],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_bbb54a5df6839b9a0e95fef648f18fd9 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_5bab25e52de60ef6c91cf1854e183990 = $(`<div id="html_5bab25e52de60ef6c91cf1854e183990" style="width: 100.0%; height: 100.0%;"><b>Cinemark</b><br>Distrito: San Borja<br>Cadena/Operador: cinemark<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_bbb54a5df6839b9a0e95fef648f18fd9.setContent(html_5bab25e52de60ef6c91cf1854e183990);
+            
+        
+
+        circle_marker_4246c5643a043c6934c91a4f26ad7ab3.bindPopup(popup_bbb54a5df6839b9a0e95fef648f18fd9)
+        ;
+
+        
+    
+    
+            circle_marker_4246c5643a043c6934c91a4f26ad7ab3.bindTooltip(
+                `<div>
+                     Cinemark (San Borja)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a014f738305b0ba279753f7d6bf6c922 = L.circleMarker(
+                [-11.9931201, -77.0612787],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_a8c4adb13cec04cb3c22f7572005a31b = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_d72edba09d66bdbf96ea673f3f46c3b9 = $(`<div id="html_d72edba09d66bdbf96ea673f3f46c3b9" style="width: 100.0%; height: 100.0%;"><b>Cinemark</b><br>Distrito: Los Olivos<br>Cadena/Operador: cinemark<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_a8c4adb13cec04cb3c22f7572005a31b.setContent(html_d72edba09d66bdbf96ea673f3f46c3b9);
+            
+        
+
+        circle_marker_a014f738305b0ba279753f7d6bf6c922.bindPopup(popup_a8c4adb13cec04cb3c22f7572005a31b)
+        ;
+
+        
+    
+    
+            circle_marker_a014f738305b0ba279753f7d6bf6c922.bindTooltip(
+                `<div>
+                     Cinemark (Los Olivos)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a896ab1f4b324990e6540017d6f12f88 = L.circleMarker(
+                [-11.9907465, -77.0625031],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_b61bee577f7157a30cec3a2f72d327ed = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_c996247b8a460bd8348295984272d462 = $(`<div id="html_c996247b8a460bd8348295984272d462" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: Los Olivos<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_b61bee577f7157a30cec3a2f72d327ed.setContent(html_c996247b8a460bd8348295984272d462);
+            
+        
+
+        circle_marker_a896ab1f4b324990e6540017d6f12f88.bindPopup(popup_b61bee577f7157a30cec3a2f72d327ed)
+        ;
+
+        
+    
+    
+            circle_marker_a896ab1f4b324990e6540017d6f12f88.bindTooltip(
+                `<div>
+                     Cineplanet (Los Olivos)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_1c0b7bf73998d82a010db742fb068520 = L.circleMarker(
+                [-12.0912522, -76.9502456],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_0a1c6b575321643520209c3494be28d9 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_dd4f003ed992cbf79e113a56a9db076f = $(`<div id="html_dd4f003ed992cbf79e113a56a9db076f" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: La Molina<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_0a1c6b575321643520209c3494be28d9.setContent(html_dd4f003ed992cbf79e113a56a9db076f);
+            
+        
+
+        circle_marker_1c0b7bf73998d82a010db742fb068520.bindPopup(popup_0a1c6b575321643520209c3494be28d9)
+        ;
+
+        
+    
+    
+            circle_marker_1c0b7bf73998d82a010db742fb068520.bindTooltip(
+                `<div>
+                     Cineplanet (La Molina)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_88cf824759aa27eec779f0b67367f99f = L.circleMarker(
+                [-12.0867333, -77.0347646],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_bb91d34e402a97026bf6f9574fd9529c = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_ee0b303697afec2d23493c1c17065a7c = $(`<div id="html_ee0b303697afec2d23493c1c17065a7c" style="width: 100.0%; height: 100.0%;"><b>Cineplanet Risso</b><br>Distrito: San Isidro<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_bb91d34e402a97026bf6f9574fd9529c.setContent(html_ee0b303697afec2d23493c1c17065a7c);
+            
+        
+
+        circle_marker_88cf824759aa27eec779f0b67367f99f.bindPopup(popup_bb91d34e402a97026bf6f9574fd9529c)
+        ;
+
+        
+    
+    
+            circle_marker_88cf824759aa27eec779f0b67367f99f.bindTooltip(
+                `<div>
+                     Cineplanet Risso (San Isidro)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_b516977925f86dafc3bc126576fa477e = L.circleMarker(
+                [-12.0069165, -77.0584203],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_498e1e68ae15884e3522fe5e0df9905b = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_6ea22f4a9aa0505b3182993f0fa6f734 = $(`<div id="html_6ea22f4a9aa0505b3182993f0fa6f734" style="width: 100.0%; height: 100.0%;"><b>Cinépolis</b><br>Distrito: Los Olivos<br>Cadena/Operador: cinepolis<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_498e1e68ae15884e3522fe5e0df9905b.setContent(html_6ea22f4a9aa0505b3182993f0fa6f734);
+            
+        
+
+        circle_marker_b516977925f86dafc3bc126576fa477e.bindPopup(popup_498e1e68ae15884e3522fe5e0df9905b)
+        ;
+
+        
+    
+    
+            circle_marker_b516977925f86dafc3bc126576fa477e.bindTooltip(
+                `<div>
+                     Cinépolis (Los Olivos)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_d3f3976f85c9abc5a27216134de19768 = L.circleMarker(
+                [-12.0738781, -77.0505206],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_464fdd1e14ac3c03bbdb64e687c54087 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_f2197b132d14cb4271379506de08ba65 = $(`<div id="html_f2197b132d14cb4271379506de08ba65" style="width: 100.0%; height: 100.0%;"><b>Cines Plaza Jesús María</b><br>Distrito: San Isidro<br>Cadena/Operador: nan<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_464fdd1e14ac3c03bbdb64e687c54087.setContent(html_f2197b132d14cb4271379506de08ba65);
+            
+        
+
+        circle_marker_d3f3976f85c9abc5a27216134de19768.bindPopup(popup_464fdd1e14ac3c03bbdb64e687c54087)
+        ;
+
+        
+    
+    
+            circle_marker_d3f3976f85c9abc5a27216134de19768.bindTooltip(
+                `<div>
+                     Cines Plaza Jesús María (San Isidro)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_bfb4abbe236ffc6f1c725cfd9dbe0fb1 = L.circleMarker(
+                [-12.0501632, -77.0341316],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_4c424e562c8d49fdb24c9fd2f5b3cab0 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_0002bd999c6e6062808e305af44ce49c = $(`<div id="html_0002bd999c6e6062808e305af44ce49c" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: Cercado de Lima<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_4c424e562c8d49fdb24c9fd2f5b3cab0.setContent(html_0002bd999c6e6062808e305af44ce49c);
+            
+        
+
+        circle_marker_bfb4abbe236ffc6f1c725cfd9dbe0fb1.bindPopup(popup_4c424e562c8d49fdb24c9fd2f5b3cab0)
+        ;
+
+        
+    
+    
+            circle_marker_bfb4abbe236ffc6f1c725cfd9dbe0fb1.bindTooltip(
+                `<div>
+                     Cineplanet (Cercado de Lima)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_b11844394a3f17e333468fdc15f4c236 = L.circleMarker(
+                [-12.0407905, -77.0031214],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_af55564e961214864524dbc5a4030af2 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_9ddc159d9ed48ed88f507331d800406e = $(`<div id="html_9ddc159d9ed48ed88f507331d800406e" style="width: 100.0%; height: 100.0%;"><b>Multicines UVK El Agustino</b><br>Distrito: Santa Anita<br>Cadena/Operador: uvk<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_af55564e961214864524dbc5a4030af2.setContent(html_9ddc159d9ed48ed88f507331d800406e);
+            
+        
+
+        circle_marker_b11844394a3f17e333468fdc15f4c236.bindPopup(popup_af55564e961214864524dbc5a4030af2)
+        ;
+
+        
+    
+    
+            circle_marker_b11844394a3f17e333468fdc15f4c236.bindTooltip(
+                `<div>
+                     Multicines UVK El Agustino (Santa Anita)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_53a1ce98cacff650f0ece2d45a1fd00f = L.circleMarker(
+                [-12.2311596, -76.9106183],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_dc616e215abcf0757e765d7850ff39e5 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_9c6c0da3f4e7857ae9f8d5f4aefee14f = $(`<div id="html_9c6c0da3f4e7857ae9f8d5f4aefee14f" style="width: 100.0%; height: 100.0%;"><b>Movie Time Multicine</b><br>Distrito: Villa El Salvador<br>Cadena/Operador: movietime<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_dc616e215abcf0757e765d7850ff39e5.setContent(html_9c6c0da3f4e7857ae9f8d5f4aefee14f);
+            
+        
+
+        circle_marker_53a1ce98cacff650f0ece2d45a1fd00f.bindPopup(popup_dc616e215abcf0757e765d7850ff39e5)
+        ;
+
+        
+    
+    
+            circle_marker_53a1ce98cacff650f0ece2d45a1fd00f.bindTooltip(
+                `<div>
+                     Movie Time Multicine (Villa El Salvador)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_b4f43dd33fdd94c5becbbea3c54495c8 = L.circleMarker(
+                [-12.1115511, -77.011798],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_bdda976b1f287496e319b1f004722844 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_8afc1f1f0e990983d2d2a5ab0f8445a8 = $(`<div id="html_8afc1f1f0e990983d2d2a5ab0f8445a8" style="width: 100.0%; height: 100.0%;"><b>Cinemark Mallplaza Angamos</b><br>Distrito: San Borja<br>Cadena/Operador: cinemark<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_bdda976b1f287496e319b1f004722844.setContent(html_8afc1f1f0e990983d2d2a5ab0f8445a8);
+            
+        
+
+        circle_marker_b4f43dd33fdd94c5becbbea3c54495c8.bindPopup(popup_bdda976b1f287496e319b1f004722844)
+        ;
+
+        
+    
+    
+            circle_marker_b4f43dd33fdd94c5becbbea3c54495c8.bindTooltip(
+                `<div>
+                     Cinemark Mallplaza Angamos (San Borja)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_80762e9654dde5dd15d2cb47b0ea9cd5 = L.circleMarker(
+                [-12.0895305, -77.0051117],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_0d22ef62c4937bcdd5625b9e324edc79 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_cf8ebae351efbd4d6146cbe3a10af6cb = $(`<div id="html_cf8ebae351efbd4d6146cbe3a10af6cb" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: San Borja<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_0d22ef62c4937bcdd5625b9e324edc79.setContent(html_cf8ebae351efbd4d6146cbe3a10af6cb);
+            
+        
+
+        circle_marker_80762e9654dde5dd15d2cb47b0ea9cd5.bindPopup(popup_0d22ef62c4937bcdd5625b9e324edc79)
+        ;
+
+        
+    
+    
+            circle_marker_80762e9654dde5dd15d2cb47b0ea9cd5.bindTooltip(
+                `<div>
+                     Cineplanet (San Borja)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_f0560643648ca7c441379b91ff5e6ad9 = L.circleMarker(
+                [-12.1556503, -76.9814573],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_ea4b68f68164826915039b10edfbf839 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_1cc533b2eee8167aedf8ddbb378f045f = $(`<div id="html_1cc533b2eee8167aedf8ddbb378f045f" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: Miraflores<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_ea4b68f68164826915039b10edfbf839.setContent(html_1cc533b2eee8167aedf8ddbb378f045f);
+            
+        
+
+        circle_marker_f0560643648ca7c441379b91ff5e6ad9.bindPopup(popup_ea4b68f68164826915039b10edfbf839)
+        ;
+
+        
+    
+    
+            circle_marker_f0560643648ca7c441379b91ff5e6ad9.bindTooltip(
+                `<div>
+                     Cineplanet (Miraflores)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ec30534248e72b98147311ccfab28fee = L.circleMarker(
+                [-12.1729986, -77.0128541],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_bc072a748205b8e510c797bec8cd300b = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_76a110649d4499727691f072a5888e01 = $(`<div id="html_76a110649d4499727691f072a5888e01" style="width: 100.0%; height: 100.0%;"><b>Cinemark</b><br>Distrito: Barranco<br>Cadena/Operador: cinemark<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_bc072a748205b8e510c797bec8cd300b.setContent(html_76a110649d4499727691f072a5888e01);
+            
+        
+
+        circle_marker_ec30534248e72b98147311ccfab28fee.bindPopup(popup_bc072a748205b8e510c797bec8cd300b)
+        ;
+
+        
+    
+    
+            circle_marker_ec30534248e72b98147311ccfab28fee.bindTooltip(
+                `<div>
+                     Cinemark (Barranco)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_f56afffe5d866cedabd08b7368408b73 = L.circleMarker(
+                [-12.1108068, -77.0022332],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_942292b6c62f346ec8803c266582407b = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_758d1d28d6e7c7422b7fa41b7358b8a9 = $(`<div id="html_758d1d28d6e7c7422b7fa41b7358b8a9" style="width: 100.0%; height: 100.0%;"><b>Cineplanet Primavera</b><br>Distrito: San Borja<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_942292b6c62f346ec8803c266582407b.setContent(html_758d1d28d6e7c7422b7fa41b7358b8a9);
+            
+        
+
+        circle_marker_f56afffe5d866cedabd08b7368408b73.bindPopup(popup_942292b6c62f346ec8803c266582407b)
+        ;
+
+        
+    
+    
+            circle_marker_f56afffe5d866cedabd08b7368408b73.bindTooltip(
+                `<div>
+                     Cineplanet Primavera (San Borja)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_6761aad2bcf9cc4c81075bfc00cb77c5 = L.circleMarker(
+                [-12.0660762, -77.0471823],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_68b9af3a592e454b7303dac300faa9c1 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_0b36f5a00e26eeaf18c509a4ef96729d = $(`<div id="html_0b36f5a00e26eeaf18c509a4ef96729d" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: San Isidro<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_68b9af3a592e454b7303dac300faa9c1.setContent(html_0b36f5a00e26eeaf18c509a4ef96729d);
+            
+        
+
+        circle_marker_6761aad2bcf9cc4c81075bfc00cb77c5.bindPopup(popup_68b9af3a592e454b7303dac300faa9c1)
+        ;
+
+        
+    
+    
+            circle_marker_6761aad2bcf9cc4c81075bfc00cb77c5.bindTooltip(
+                `<div>
+                     Cineplanet (San Isidro)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ce9de31c849abd11c96a6c7e44cb0db3 = L.circleMarker(
+                [-12.0152114, -76.8853548],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_98e064024f0dbc3edc19cd82eee3df04 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_fd0eac39738a2c49080dcbb69e9d221b = $(`<div id="html_fd0eac39738a2c49080dcbb69e9d221b" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: Ate<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_98e064024f0dbc3edc19cd82eee3df04.setContent(html_fd0eac39738a2c49080dcbb69e9d221b);
+            
+        
+
+        circle_marker_ce9de31c849abd11c96a6c7e44cb0db3.bindPopup(popup_98e064024f0dbc3edc19cd82eee3df04)
+        ;
+
+        
+    
+    
+            circle_marker_ce9de31c849abd11c96a6c7e44cb0db3.bindTooltip(
+                `<div>
+                     Cineplanet (Ate)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_4cfc4f1d7e3a17ae339831cbbe10d5fa = L.circleMarker(
+                [-11.9399954, -77.0699658],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_9ad15e8fbd1a02451e12a48d4a7c70c5 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_6ea15975b2be012c87793da97136ee0c = $(`<div id="html_6ea15975b2be012c87793da97136ee0c" style="width: 100.0%; height: 100.0%;"><b>Cineplanet Pro</b><br>Distrito: Los Olivos<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_9ad15e8fbd1a02451e12a48d4a7c70c5.setContent(html_6ea15975b2be012c87793da97136ee0c);
+            
+        
+
+        circle_marker_4cfc4f1d7e3a17ae339831cbbe10d5fa.bindPopup(popup_9ad15e8fbd1a02451e12a48d4a7c70c5)
+        ;
+
+        
+    
+    
+            circle_marker_4cfc4f1d7e3a17ae339831cbbe10d5fa.bindTooltip(
+                `<div>
+                     Cineplanet Pro (Los Olivos)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_11225e8ec29417378d0a38f914df486c = L.circleMarker(
+                [-12.1728852, -76.9928444],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_eb1203b6a7c15eda461df03b1b357e67 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_495822c5a367266932d5e504c0d41083 = $(`<div id="html_495822c5a367266932d5e504c0d41083" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: Santiago de Surco<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_eb1203b6a7c15eda461df03b1b357e67.setContent(html_495822c5a367266932d5e504c0d41083);
+            
+        
+
+        circle_marker_11225e8ec29417378d0a38f914df486c.bindPopup(popup_eb1203b6a7c15eda461df03b1b357e67)
+        ;
+
+        
+    
+    
+            circle_marker_11225e8ec29417378d0a38f914df486c.bindTooltip(
+                `<div>
+                     Cineplanet (Santiago de Surco)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_632321c70f8b91e9f85f991a4f9f7954 = L.circleMarker(
+                [-12.1134172, -76.9917122],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_493a235e3cb504dcb3a5aecd389f43a5 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_d53c7044143fad6063b33d5dce76ff55 = $(`<div id="html_d53c7044143fad6063b33d5dce76ff55" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: Santiago de Surco<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_493a235e3cb504dcb3a5aecd389f43a5.setContent(html_d53c7044143fad6063b33d5dce76ff55);
+            
+        
+
+        circle_marker_632321c70f8b91e9f85f991a4f9f7954.bindPopup(popup_493a235e3cb504dcb3a5aecd389f43a5)
+        ;
+
+        
+    
+    
+            circle_marker_632321c70f8b91e9f85f991a4f9f7954.bindTooltip(
+                `<div>
+                     Cineplanet (Santiago de Surco)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_af807f95ac99e66a0043702ee834b3cb = L.circleMarker(
+                [-12.179993, -76.9423176],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_30cad030329e18360cc9b85c0c7cc65c = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_683a0efc5533ed596dfe3effc29e9bd0 = $(`<div id="html_683a0efc5533ed596dfe3effc29e9bd0" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: Villa El Salvador<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_30cad030329e18360cc9b85c0c7cc65c.setContent(html_683a0efc5533ed596dfe3effc29e9bd0);
+            
+        
+
+        circle_marker_af807f95ac99e66a0043702ee834b3cb.bindPopup(popup_30cad030329e18360cc9b85c0c7cc65c)
+        ;
+
+        
+    
+    
+            circle_marker_af807f95ac99e66a0043702ee834b3cb.bindTooltip(
+                `<div>
+                     Cineplanet (Villa El Salvador)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_689938bada2c3a4d818723778494a9b1 = L.circleMarker(
+                [-12.2031455, -76.9328151],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_2f0d99b3774c01d505e0494d592ca6ae = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_f3bdaaf55f1f8225f10842a24e482b93 = $(`<div id="html_f3bdaaf55f1f8225f10842a24e482b93" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: Villa El Salvador<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_2f0d99b3774c01d505e0494d592ca6ae.setContent(html_f3bdaaf55f1f8225f10842a24e482b93);
+            
+        
+
+        circle_marker_689938bada2c3a4d818723778494a9b1.bindPopup(popup_2f0d99b3774c01d505e0494d592ca6ae)
+        ;
+
+        
+    
+    
+            circle_marker_689938bada2c3a4d818723778494a9b1.bindTooltip(
+                `<div>
+                     Cineplanet (Villa El Salvador)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_c562f74fde9503662d63efdc402d1987 = L.circleMarker(
+                [-12.1191513, -77.0431597],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_0044438225c9e9ffb8cf954f81a551c8 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_ba6cf3cfb6852caacf74508f4c6d7a7a = $(`<div id="html_ba6cf3cfb6852caacf74508f4c6d7a7a" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: Miraflores<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_0044438225c9e9ffb8cf954f81a551c8.setContent(html_ba6cf3cfb6852caacf74508f4c6d7a7a);
+            
+        
+
+        circle_marker_c562f74fde9503662d63efdc402d1987.bindPopup(popup_0044438225c9e9ffb8cf954f81a551c8)
+        ;
+
+        
+    
+    
+            circle_marker_c562f74fde9503662d63efdc402d1987.bindTooltip(
+                `<div>
+                     Cineplanet (Miraflores)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_af57a41432279e696e455d5baef24611 = L.circleMarker(
+                [-12.1973923, -76.9641466],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_b0ebae939aaf0ce0a1483b6a92b7fc32 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_c78554f26371adedb486010169551a37 = $(`<div id="html_c78554f26371adedb486010169551a37" style="width: 100.0%; height: 100.0%;"><b>MovieTime VES Unicachi</b><br>Distrito: Villa El Salvador<br>Cadena/Operador: movietime<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_b0ebae939aaf0ce0a1483b6a92b7fc32.setContent(html_c78554f26371adedb486010169551a37);
+            
+        
+
+        circle_marker_af57a41432279e696e455d5baef24611.bindPopup(popup_b0ebae939aaf0ce0a1483b6a92b7fc32)
+        ;
+
+        
+    
+    
+            circle_marker_af57a41432279e696e455d5baef24611.bindTooltip(
+                `<div>
+                     MovieTime VES Unicachi (Villa El Salvador)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_46b8c8c6d46cccec2b3a4ec2565af123 = L.circleMarker(
+                [-12.082985, -76.9688707],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_63de2c8c0289e36dd34033bc53a06535 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_58a57281747f385575bfca90c20834dd = $(`<div id="html_58a57281747f385575bfca90c20834dd" style="width: 100.0%; height: 100.0%;"><b>UVK</b><br>Distrito: La Molina<br>Cadena/Operador: uvk<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_63de2c8c0289e36dd34033bc53a06535.setContent(html_58a57281747f385575bfca90c20834dd);
+            
+        
+
+        circle_marker_46b8c8c6d46cccec2b3a4ec2565af123.bindPopup(popup_63de2c8c0289e36dd34033bc53a06535)
+        ;
+
+        
+    
+    
+            circle_marker_46b8c8c6d46cccec2b3a4ec2565af123.bindTooltip(
+                `<div>
+                     UVK (La Molina)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_aad491ee965e5fbe5d229ff00533a9af = L.circleMarker(
+                [-12.119692, -77.0294558],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_558a0c6b253e83dde0e32294a3650d43 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_cd1e9d213dafadda0d2774071396cc5a = $(`<div id="html_cd1e9d213dafadda0d2774071396cc5a" style="width: 100.0%; height: 100.0%;"><b>Cinerama</b><br>Distrito: Miraflores<br>Cadena/Operador: cinerama<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_558a0c6b253e83dde0e32294a3650d43.setContent(html_cd1e9d213dafadda0d2774071396cc5a);
+            
+        
+
+        circle_marker_aad491ee965e5fbe5d229ff00533a9af.bindPopup(popup_558a0c6b253e83dde0e32294a3650d43)
+        ;
+
+        
+    
+    
+            circle_marker_aad491ee965e5fbe5d229ff00533a9af.bindTooltip(
+                `<div>
+                     Cinerama (Miraflores)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_bfa5d2b6c2f95fd056ebe00158d5a338 = L.circleMarker(
+                [-12.1535903, -76.9715607],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_71c691bc53fd77756f9d7e9ac1a3de34 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_c04ee34ff43673da2aa35ded3903e107 = $(`<div id="html_c04ee34ff43673da2aa35ded3903e107" style="width: 100.0%; height: 100.0%;"><b>Cine Susy</b><br>Distrito: Santiago de Surco<br>Cadena/Operador: nan<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_71c691bc53fd77756f9d7e9ac1a3de34.setContent(html_c04ee34ff43673da2aa35ded3903e107);
+            
+        
+
+        circle_marker_bfa5d2b6c2f95fd056ebe00158d5a338.bindPopup(popup_71c691bc53fd77756f9d7e9ac1a3de34)
+        ;
+
+        
+    
+    
+            circle_marker_bfa5d2b6c2f95fd056ebe00158d5a338.bindTooltip(
+                `<div>
+                     Cine Susy (Santiago de Surco)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_80023d2de8c10eb999055621e1618166 = L.circleMarker(
+                [-12.0162723, -76.9996365],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_3ff1b06f9b62004750f3a9a936b47eed = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_147659c8f5755b7e33fb86205b0c72de = $(`<div id="html_147659c8f5755b7e33fb86205b0c72de" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: San Juan de Lurigancho<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_3ff1b06f9b62004750f3a9a936b47eed.setContent(html_147659c8f5755b7e33fb86205b0c72de);
+            
+        
+
+        circle_marker_80023d2de8c10eb999055621e1618166.bindPopup(popup_3ff1b06f9b62004750f3a9a936b47eed)
+        ;
+
+        
+    
+    
+            circle_marker_80023d2de8c10eb999055621e1618166.bindTooltip(
+                `<div>
+                     Cineplanet (San Juan de Lurigancho)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_92cc2b02af5e3c56faf88f6f6fcf1148 = L.circleMarker(
+                [-12.0763431, -76.9358183],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_46f026e8fbe36b0407d964aece5d9bd4 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_e1fa85cd8d3f5c7c70dee33031fe5c28 = $(`<div id="html_e1fa85cd8d3f5c7c70dee33031fe5c28" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: La Molina<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_46f026e8fbe36b0407d964aece5d9bd4.setContent(html_e1fa85cd8d3f5c7c70dee33031fe5c28);
+            
+        
+
+        circle_marker_92cc2b02af5e3c56faf88f6f6fcf1148.bindPopup(popup_46f026e8fbe36b0407d964aece5d9bd4)
+        ;
+
+        
+    
+    
+            circle_marker_92cc2b02af5e3c56faf88f6f6fcf1148.bindTooltip(
+                `<div>
+                     Cineplanet (La Molina)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_728ea168a8ab9eec4839d8c726a5ac66 = L.circleMarker(
+                [-12.0918156, -76.9509817],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_6f4ccd7d7c11fbc8d321f1797f4f0444 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_08919276a9c36a7d90d216f97085e633 = $(`<div id="html_08919276a9c36a7d90d216f97085e633" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: La Molina<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_6f4ccd7d7c11fbc8d321f1797f4f0444.setContent(html_08919276a9c36a7d90d216f97085e633);
+            
+        
+
+        circle_marker_728ea168a8ab9eec4839d8c726a5ac66.bindPopup(popup_6f4ccd7d7c11fbc8d321f1797f4f0444)
+        ;
+
+        
+    
+    
+            circle_marker_728ea168a8ab9eec4839d8c726a5ac66.bindTooltip(
+                `<div>
+                     Cineplanet (La Molina)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_c8c98e25c93a429068edda598bb37d74 = L.circleMarker(
+                [-12.0716225, -76.9550742],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_dce09a74e790a9070a999edf0693399a = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_4dfe3c81d8740fa58e895d45bb2cf44b = $(`<div id="html_4dfe3c81d8740fa58e895d45bb2cf44b" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: La Molina<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_dce09a74e790a9070a999edf0693399a.setContent(html_4dfe3c81d8740fa58e895d45bb2cf44b);
+            
+        
+
+        circle_marker_c8c98e25c93a429068edda598bb37d74.bindPopup(popup_dce09a74e790a9070a999edf0693399a)
+        ;
+
+        
+    
+    
+            circle_marker_c8c98e25c93a429068edda598bb37d74.bindTooltip(
+                `<div>
+                     Cineplanet (La Molina)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_16ac297b64d3a240a306956c473142ce = L.circleMarker(
+                [-12.1281212, -76.9853297],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_aac4efb2e6351ceac71bc6418a09a53c = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_269cfd0583a3f6e14295ad714b998fa9 = $(`<div id="html_269cfd0583a3f6e14295ad714b998fa9" style="width: 100.0%; height: 100.0%;"><b>Cine Star Alfredo Benavides</b><br>Distrito: Santiago de Surco<br>Cadena/Operador: cinestar<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_aac4efb2e6351ceac71bc6418a09a53c.setContent(html_269cfd0583a3f6e14295ad714b998fa9);
+            
+        
+
+        circle_marker_16ac297b64d3a240a306956c473142ce.bindPopup(popup_aac4efb2e6351ceac71bc6418a09a53c)
+        ;
+
+        
+    
+    
+            circle_marker_16ac297b64d3a240a306956c473142ce.bindTooltip(
+                `<div>
+                     Cine Star Alfredo Benavides (Santiago de Surco)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_27c2a33f3b6450e47aa5592fe47cee3e = L.circleMarker(
+                [-12.1523956, -76.9769084],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_84564cc38e963e4015b4529ea32147c4 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_3f86529597f60a709601f972420089bf = $(`<div id="html_3f86529597f60a709601f972420089bf" style="width: 100.0%; height: 100.0%;"><b>CineStar Sur</b><br>Distrito: Miraflores<br>Cadena/Operador: cinestar<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_84564cc38e963e4015b4529ea32147c4.setContent(html_3f86529597f60a709601f972420089bf);
+            
+        
+
+        circle_marker_27c2a33f3b6450e47aa5592fe47cee3e.bindPopup(popup_84564cc38e963e4015b4529ea32147c4)
+        ;
+
+        
+    
+    
+            circle_marker_27c2a33f3b6450e47aa5592fe47cee3e.bindTooltip(
+                `<div>
+                     CineStar Sur (Miraflores)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_bae5c847955cb17ba1224583489d6c91 = L.circleMarker(
+                [-12.0889806, -77.0031233],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_1e22ba5808acf786dff1d87e4e7c1520 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_39d8613c7489307b172ccb43504c9e2f = $(`<div id="html_39d8613c7489307b172ccb43504c9e2f" style="width: 100.0%; height: 100.0%;"><b>Cine Star Aviacion</b><br>Distrito: San Borja<br>Cadena/Operador: cinestar<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_1e22ba5808acf786dff1d87e4e7c1520.setContent(html_39d8613c7489307b172ccb43504c9e2f);
+            
+        
+
+        circle_marker_bae5c847955cb17ba1224583489d6c91.bindPopup(popup_1e22ba5808acf786dff1d87e4e7c1520)
+        ;
+
+        
+    
+    
+            circle_marker_bae5c847955cb17ba1224583489d6c91.bindTooltip(
+                `<div>
+                     Cine Star Aviacion (San Borja)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_fca2950231536d80f0b745f31f9d17a1 = L.circleMarker(
+                [-12.0939544, -77.038235],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_6c597a8f5985c322733cd02f3dd3ca27 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_7b1cb5bd57e4fac6ad0f0e90f0635221 = $(`<div id="html_7b1cb5bd57e4fac6ad0f0e90f0635221" style="width: 100.0%; height: 100.0%;"><b>UVK Multicines</b><br>Distrito: San Isidro<br>Cadena/Operador: uvk<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_6c597a8f5985c322733cd02f3dd3ca27.setContent(html_7b1cb5bd57e4fac6ad0f0e90f0635221);
+            
+        
+
+        circle_marker_fca2950231536d80f0b745f31f9d17a1.bindPopup(popup_6c597a8f5985c322733cd02f3dd3ca27)
+        ;
+
+        
+    
+    
+            circle_marker_fca2950231536d80f0b745f31f9d17a1.bindTooltip(
+                `<div>
+                     UVK Multicines (San Isidro)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_6c2452071f8482c5a8abdfeb4274bca6 = L.circleMarker(
+                [-12.0781498, -77.0557958],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_822555cbfa4f456f1eb1af5df567dfbd = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_92978198afd0dcc4b40e8946fd340e51 = $(`<div id="html_92978198afd0dcc4b40e8946fd340e51" style="width: 100.0%; height: 100.0%;"><b>Cine Star Las Américas</b><br>Distrito: San Isidro<br>Cadena/Operador: cinestar<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_822555cbfa4f456f1eb1af5df567dfbd.setContent(html_92978198afd0dcc4b40e8946fd340e51);
+            
+        
+
+        circle_marker_6c2452071f8482c5a8abdfeb4274bca6.bindPopup(popup_822555cbfa4f456f1eb1af5df567dfbd)
+        ;
+
+        
+    
+    
+            circle_marker_6c2452071f8482c5a8abdfeb4274bca6.bindTooltip(
+                `<div>
+                     Cine Star Las Américas (San Isidro)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_8c0d415821fae41a92f276a0ab12b247 = L.circleMarker(
+                [-12.0480643, -77.0396734],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_589d5e04baef1c0d030995b32709c687 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_19671fe4b5b9c8617e1239ca24ad31a3 = $(`<div id="html_19671fe4b5b9c8617e1239ca24ad31a3" style="width: 100.0%; height: 100.0%;"><b>Cine Portofino</b><br>Distrito: Cercado de Lima<br>Cadena/Operador: nan<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_589d5e04baef1c0d030995b32709c687.setContent(html_19671fe4b5b9c8617e1239ca24ad31a3);
+            
+        
+
+        circle_marker_8c0d415821fae41a92f276a0ab12b247.bindPopup(popup_589d5e04baef1c0d030995b32709c687)
+        ;
+
+        
+    
+    
+            circle_marker_8c0d415821fae41a92f276a0ab12b247.bindTooltip(
+                `<div>
+                     Cine Portofino (Cercado de Lima)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_4375512a58cbde5a620a2d80a22077fc = L.circleMarker(
+                [-12.0562314, -76.9710175],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_8cf6d9c9572be7941136df351262c247 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_733c49a3cb1fb05ab6fd4da99485b86d = $(`<div id="html_733c49a3cb1fb05ab6fd4da99485b86d" style="width: 100.0%; height: 100.0%;"><b>Cinepolis</b><br>Distrito: Santa Anita<br>Cadena/Operador: cinepolis<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_8cf6d9c9572be7941136df351262c247.setContent(html_733c49a3cb1fb05ab6fd4da99485b86d);
+            
+        
+
+        circle_marker_4375512a58cbde5a620a2d80a22077fc.bindPopup(popup_8cf6d9c9572be7941136df351262c247)
+        ;
+
+        
+    
+    
+            circle_marker_4375512a58cbde5a620a2d80a22077fc.bindTooltip(
+                `<div>
+                     Cinepolis (Santa Anita)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_8a831f8100f791c08bf5cfe1c70c4e3f = L.circleMarker(
+                [-12.0402911, -76.9315735],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1d3557", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4.5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212);
+        
+    
+        var popup_9f16d88071b6df1e6a6c867014fb0061 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_5a30bf5af831285a439c1b43c3785c24 = $(`<div id="html_5a30bf5af831285a439c1b43c3785c24" style="width: 100.0%; height: 100.0%;"><b>Cineplanet</b><br>Distrito: Ate<br>Cadena/Operador: cineplanet<br>Centro comercial: Local independiente / N/D<br>Formato: Estándar</div>`)[0];
+                popup_9f16d88071b6df1e6a6c867014fb0061.setContent(html_5a30bf5af831285a439c1b43c3785c24);
+            
+        
+
+        circle_marker_8a831f8100f791c08bf5cfe1c70c4e3f.bindPopup(popup_9f16d88071b6df1e6a6c867014fb0061)
+        ;
+
+        
+    
+    
+            circle_marker_8a831f8100f791c08bf5cfe1c70c4e3f.bindTooltip(
+                `<div>
+                     Cineplanet (Ate)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212.addTo(map_e2030c429177e1a553726acced317fcc);
+        
+    
+            var layer_control_76bf10554181ef53c7c13088daf21b03_layers = {
+                base_layers : {
+                    "cartodbpositron" : tile_layer_dd0c571e7d1df134d97bb8d0ddadd833,
+                },
+                overlays :  {
+                    "Oportunidad por distrito" : feature_group_c2866bd82797f640cebe61fbb116c95a,
+                    "Cines individuales (OSM)" : feature_group_8fb69a131bfd2a4dfe8a4fa25cde1212,
+                },
+            };
+            let layer_control_76bf10554181ef53c7c13088daf21b03 = L.control.layers(
+                layer_control_76bf10554181ef53c7c13088daf21b03_layers.base_layers,
+                layer_control_76bf10554181ef53c7c13088daf21b03_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_e2030c429177e1a553726acced317fcc);
+
+        
+</script>
+</html>
