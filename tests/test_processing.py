@@ -8,11 +8,15 @@ import pytest
 
 from src.processing import (
     a_booleano,
+    calcular_indice_oportunidad,
     cines_sin_cruce,
+    ejecutar_pipeline_procesamiento,
     integrar_distritos_cines,
     limpiar_cines,
     limpiar_peliculas,
     normalizar_clave,
+    resumen_generos,
+    top_peliculas,
 )
 
 
@@ -162,3 +166,74 @@ def test_cines_sin_cruce_reporta_distritos_fuera_de_la_tabla():
     cines.loc[cines["osm_id"] == "node/2", "distrito"] = "Magdalena del Mar"
     fuera = cines_sin_cruce(distritos_ejemplo(), cines)
     assert list(fuera["osm_id"]) == ["node/2"]
+
+
+# ---------------------------------------------------------------------------
+# 3. Índice de oportunidad
+# ---------------------------------------------------------------------------
+def test_indice_con_los_datos_del_notebook():
+    # SJL y Ate con 2 cines cada uno: Ate debe dar 57.70, como en la interpretación del notebook
+    tabla = pd.DataFrame([
+        {"distrito": "San Juan de Lurigancho", "poblacion": 1038495, "num_cines": 2},
+        {"distrito": "Ate", "poblacion": 599196, "num_cines": 2},
+        {"distrito": "Villa El Salvador", "poblacion": 393254, "num_cines": 2},
+        {"distrito": "San Isidro", "poblacion": 54206, "num_cines": 5},
+    ])
+    ranking = calcular_indice_oportunidad(tabla).set_index("distrito")
+    assert ranking.at["San Juan de Lurigancho", "indice_oportunidad"] == pytest.approx(100.0)
+    assert ranking.at["Ate", "indice_oportunidad"] == pytest.approx(57.70, abs=0.01)
+    assert ranking.at["San Juan de Lurigancho", "ranking"] == 1
+
+
+def test_prioridad_respeta_los_umbrales():
+    # Índices resultantes: 100, 50, 15 y 14 -> los límites 50 y 15 entran en el tramo superior
+    tabla = pd.DataFrame({
+        "distrito": ["A", "B", "C", "D"],
+        "poblacion": [1000, 500, 150, 140],
+        "num_cines": [0, 0, 0, 0],
+    })
+    prioridad = calcular_indice_oportunidad(tabla).set_index("distrito")["prioridad"]
+    assert prioridad.to_dict() == {"A": "Alta", "B": "Alta", "C": "Media", "D": "Baja"}
+
+
+def test_distrito_sin_cines_no_divide_entre_cero():
+    tabla = pd.DataFrame([{"distrito": "Ate", "poblacion": 599196, "num_cines": 0}])
+    fila = calcular_indice_oportunidad(tabla).iloc[0]
+    assert fila["cines_por_100k"] == 0
+    assert fila["hab_por_cine"] == 599196
+    assert fila["indice_oportunidad"] == pytest.approx(100.0)
+
+
+# ---------------------------------------------------------------------------
+# 4. Resúmenes y flujo completo
+# ---------------------------------------------------------------------------
+def test_resumen_generos_no_cuenta_estrenos_sin_votos_en_la_calificacion():
+    tabla = resumen_generos(limpiar_peliculas(peliculas_ejemplo())).set_index("genero")
+    # Drama: 3 películas (A, estreno y C), pero solo 2 con votos suficientes
+    assert tabla.at["Drama", "peliculas"] == 3
+    assert tabla.at["Drama", "con_votos"] == 2
+    assert tabla.at["Drama", "calificacion_promedio"] == pytest.approx((8.4 + 7.0) / 2)
+    # Comedia solo tiene el estreno sin votos: se cuenta, pero sin calificación
+    assert tabla.at["Comedia", "peliculas"] == 1
+    assert pd.isna(tabla.at["Comedia", "calificacion_promedio"])
+
+
+def test_top_peliculas_excluye_las_que_no_llegan_al_minimo():
+    top = top_peliculas(limpiar_peliculas(peliculas_ejemplo()), min_votos=5)
+    assert list(top["movie_id"]) == [1, 3]
+
+
+def test_pipeline_devuelve_las_tablas_que_usa_el_notebook():
+    resultados = ejecutar_pipeline_procesamiento(distritos_ejemplo(), cines_ejemplo(), peliculas_ejemplo())
+    assert set(resultados) == {
+        "peliculas_limpias", "cines_preparados", "cines_comerciales", "cines_sin_cruce",
+        "distritos_oportunidad", "resumen_zona", "resumen_cadenas", "resumen_generos", "top_peliculas",
+    }
+    # El cineclub queda en cines_preparados, pero no en cines_comerciales
+    assert "node/3" in set(resultados["cines_preparados"]["osm_id"])
+    assert "node/3" not in set(resultados["cines_comerciales"]["osm_id"])
+    # Columnas que lee el notebook
+    columnas = {"ranking", "distrito", "tipo_zona", "poblacion", "num_cines",
+                "cines_por_100k", "indice_oportunidad", "prioridad"}
+    assert columnas <= set(resultados["distritos_oportunidad"].columns)
+    assert resultados["resumen_cadenas"].iloc[0]["participacion_pct"] == pytest.approx(100.0)

@@ -278,3 +278,152 @@ def cines_sin_cruce(distritos_df, cines_df):
     claves = set(distritos_df["distrito"].map(normalizar_clave)) # Todos los distritos
     fuera = ~cines_df["distrito"].map(normalizar_clave).isin(claves)  # devuelve los distritos de cines que no estan en la lista de distritos_df
     return cines_df[fuera].reset_index(drop=True)
+
+
+# ---------------------------------------------------------------------------
+# 3. Métricas
+# ---------------------------------------------------------------------------
+def calcular_indice_oportunidad(distritos_df):
+    # Mide en qué distritos hay más público potencial por cada cine, para priorizar la campaña.
+
+    # Recibe la tabla de integrar_distritos_cines.
+    df = distritos_df.copy()
+
+    # Cobertura: cines por cada 100 000 habitantes
+    df["cines_por_100k"] = df["num_cines"] / df["poblacion"] * 100_000
+
+    # Habitantes por cine: cuánta población hay por cada sala. El +1 evita dividir entre 0
+    df["hab_por_cine"] = df["poblacion"] / (df["num_cines"] + 1)
+
+    # Indice de 0 a 100 de habitantes por cine con respecto al mayor.
+    # Los de mayores indices son clave.
+    maximo = df["hab_por_cine"].max()
+    if pd.notna(maximo) and maximo > 0:
+        df["indice_oportunidad"] = df["hab_por_cine"] / maximo * 100
+    else:
+        df["indice_oportunidad"] = 0.0  # tabla vacía: no hay con qué comparar
+
+    # Categoriza indice_oportunidad [0, 15) Baja, [15, 50) Media, [50, 100] Alta
+    df["prioridad"] = pd.cut(
+        df["indice_oportunidad"],
+        bins=[-math.inf, UMBRAL_MEDIA, UMBRAL_ALTA, math.inf],
+        labels=["Baja", "Media", "Alta"],
+        right=False, # limite inferior : si
+    ).astype(str)
+
+    # Crea un raking del indice mayor al menor. En caso de empate se muestra primero los mas poblados.
+    df = df.sort_values(["indice_oportunidad", "poblacion"], ascending=False).reset_index(drop=True)
+    df["ranking"] = range(1, len(df) + 1) # Enumera
+    return df
+
+
+# ---------------------------------------------------------------------------
+# 4. Resúmenes
+# ---------------------------------------------------------------------------
+def resumen_por_zona(distritos_df):
+    # Compara zonas céntricas y no céntricas
+    columnas = ["tipo_zona", "num_distritos", "poblacion_total", "total_cines",
+                "indice_promedio", "cines_por_100k_zona"]
+    if distritos_df.empty or "tipo_zona" not in distritos_df.columns:
+        # Devuelve vacio si no hay data suficiente
+        return pd.DataFrame(columns=columnas)
+    
+    tabla = distritos_df.groupby("tipo_zona", as_index=False).agg(
+        num_distritos=("distrito", "count"),
+        poblacion_total=("poblacion", "sum"),
+        total_cines=("num_cines", "sum"),
+        indice_promedio=("indice_oportunidad", "mean"),
+    )
+    # Cobertura de la zona (total de cines / poblacion total)
+    tabla["cines_por_100k_zona"] = tabla["total_cines"] / tabla["poblacion_total"] * 100_000
+    return tabla.sort_values("indice_promedio", ascending=False).reset_index(drop=True)
+
+
+def resumen_cadenas(cines_df):
+    # Locales por cadena y su %
+    if cines_df.empty or "cadena" not in cines_df.columns:
+        return pd.DataFrame(columns=["cadena", "locales", "participacion_pct"])
+    
+    # Los cines sin cadena detectada se agrupan como independientes
+    cadenas = cines_df["cadena"].map(
+        lambda c: "Sin cadena / Independiente" if _es_nulo(c) or not str(c).strip() else c
+    )
+    # se cuenta y calcula el porcentaje
+    tabla = cadenas.value_counts().rename_axis("cadena").reset_index(name="locales")
+    tabla["participacion_pct"] = tabla["locales"] / tabla["locales"].sum() * 100
+    return tabla
+
+
+def resumen_generos(peliculas_df):
+    # Cuántas películas hay de cada género y su calificación (valida)
+    columnas = ["genero", "peliculas", "con_votos", "calificacion_promedio", "calificacion_mediana"]
+    if peliculas_df.empty or "generos" not in peliculas_df.columns:
+        return pd.DataFrame(columns=columnas)
+
+    # El proceso utiliza la columna almacenada en calif. Cual dependera si ya se paso por los procesos anteriores o no.
+    calif = "calificacion_valida" if "calificacion_valida" in peliculas_df.columns else "vote_average"
+
+    # explode: separa los generos de manera individual creando nuevas filas con la misma pelicula
+    por_genero = peliculas_df.explode("generos").dropna(subset=["generos"])
+    if por_genero.empty:
+        return pd.DataFrame(columns=columnas)
+    tabla = (
+        por_genero.groupby("generos", as_index=False)
+        .agg(
+            peliculas=("generos", "size"), # todas las películas del género
+            con_votos=(calif, "count"),              
+            calificacion_promedio=(calif, "mean"),   
+            calificacion_mediana=(calif, "median"),
+        )
+        .rename(columns={"generos": "genero"})
+    )
+    # Muestra  los géneros con más películas; si empata, el mejor calificado
+    return tabla.sort_values(
+        ["peliculas", "calificacion_promedio"], ascending=False, na_position="last"
+    ).reset_index(drop=True)
+
+
+def top_peliculas(peliculas_df, top_n=10, min_votos=MIN_VOTOS):
+    # Películas mejor calificadas entre las que tienen al menos min_votos votos
+    df = peliculas_df
+    if "vote_count" in df.columns:
+        # Filtra aquellos que tienen al menos min_votos
+        df = df[df["vote_count"] >= min_votos]
+    
+    # Orden: calificación, si empatan más votos, luego más popularidad
+    orden = [c for c in ("vote_average", "vote_count", "popularity") if c in df.columns]
+    if orden:
+        df = df.sort_values(orden, ascending=False)
+    return df.head(top_n).reset_index(drop=True)
+
+
+# ---------------------------------------------------------------------------
+# Flujo completo
+# ---------------------------------------------------------------------------
+def ejecutar_pipeline_procesamiento(
+    distritos_df,
+    cines_df,
+    peliculas_df,
+    min_votos_peliculas=MIN_VOTOS,
+    quitar_duplicados_cercanos=False,
+):
+    # Limpia, integra y resume las tres fuentes. 
+    peliculas = limpiar_peliculas(peliculas_df, min_votos=min_votos_peliculas)
+    cines = limpiar_cines(cines_df, quitar_duplicados_cercanos=quitar_duplicados_cercanos)
+
+    # Solo los cines comerciales cuentan como oferta (se descartan cineclubs, museos, escuelas)
+    comerciales = cines[cines["es_cine_comercial"]].reset_index(drop=True)
+
+    distritos = calcular_indice_oportunidad(integrar_distritos_cines(distritos_df, comerciales))
+
+    return {
+        "peliculas_limpias": peliculas,
+        "cines_preparados": cines,              # todos los cines limpios (incluye no comerciales)
+        "cines_comerciales": comerciales,
+        "cines_sin_cruce": cines_sin_cruce(distritos_df, comerciales),
+        "distritos_oportunidad": distritos,
+        "resumen_zona": resumen_por_zona(distritos),
+        "resumen_cadenas": resumen_cadenas(comerciales),
+        "resumen_generos": resumen_generos(peliculas),
+        "top_peliculas": top_peliculas(peliculas, min_votos=min_votos_peliculas),
+    }
