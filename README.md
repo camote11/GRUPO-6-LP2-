@@ -53,14 +53,22 @@ Cada consulta a TMDB guarda en `datos/` la respuesta y un archivo `_meta.json` c
 │   ├── test_patterns.py
 │   └── test_processing.py
 ├── referencia/             # Datos locales de población INEI
+HEAD
 ├── docs/                   # Diccionario de datos y bitácora de uso de IA
+=======
+├── docs/                   # Diccionario de datos, bitácora de uso de IA y reporte técnico
+8bfeb2c (actualizar README.md)
 └── datos/                  # Caché local, figuras PNG y mapa HTML (ignorados por Git)
 ```
 
 ## Módulos e interfaces principales
 - **Cartelera (`src/fetch_tmdb.py`):** `ClienteTMDB().obtener_peliculas_df()` devuelve `peliculas_df` con `movie_id`, `titulo`, `fecha_estreno`, `generos` (lista de nombres), `popularity`, `vote_average`, `vote_count`, `idioma_original` y `fecha_consulta`. Los errores de red o validación se lanzan como `ErrorAPI` (`conexion`, `http`, `credenciales`, `parametros`, `vacia` o `estructura`).
 - **Cines y población (`src/fetch_cines.py`, `src/fetch_poblacion.py`, `src/patterns.py`):** `ClienteCines` hereda de `ClienteAPI` para extraer locales de los 12 distritos; `aplicar_patrones()` clasifica cines comerciales frente a cineclubs/museos y detecta cadena, centro comercial y formato; `cargar_poblacion()` entrega la tabla de población y tipo de zona (`turístico/céntrico` o `no céntrico`).
+HEAD
 - **Procesamiento (`src/processing.py`):** `ejecutar_pipeline_procesamiento()` limpia duplicados y tipos, filtra cines comerciales, calcula `cines_por_100k`, `hab_por_cine` e `indice_oportunidad` (0 a 100) y genera las tablas resumen por zona, cadena y género.
+
+- **Procesamiento (`src/processing.py`):** `ejecutar_pipeline_procesamiento()` limpia duplicados y tipos, filtra cines comerciales, calcula `cines_por_100k`, `hab_por_cine` e `indice_oportunidad` (0 a 100) y genera las tablas resumen por zona, cadena y género. Las decisiones, supuestos y limitaciones del procesamiento se detallan en el reporte técnico (`docs/reporte_tecnico.md`).
+8bfeb2c (actualizar README.md)
 - **Visualizaciones (`src/plots.py`):** genera el ranking distrital (`grafico_oportunidad_distritos`), dispersión población vs. oferta (`grafico_poblacion_vs_cines`), distribución de calificaciones (`grafico_distribucion_calificaciones`), géneros dominantes (`grafico_generos_cartelera`) y el mapa interactivo con capas por distrito y por local (`mapa_oportunidad_lima`).
 
 ## Instalación
@@ -107,7 +115,16 @@ Copia `.env.example` como `.env` y pega tu token de TMDB (*Configuración > API 
 
 ## Uso de IA generativa
 El equipo utilizó herramientas de IA generativa como apoyo en diseño, depuración y pruebas, manteniendo revisión y ejecución manual de todo el código:
+HEAD
 - **Claude (Anthropic) — Integrante 2:** consulta a Overpass y `ClienteCines`, expresiones regulares (`REGEX_CADENA`, `REGEX_UBICACION`), pruebas unitarias (`test_cines_poblacion.py`, `test_patterns.py`) y configuración de entorno en VS Code.
 - **Gemini (Google) — Integrante 4:** ajuste de funciones de visualización en `plots.py`, integración de caché y respaldo `bbox` en `analisis_principal.ipynb`, borrador de procesamiento y revisión del `README.md`.
 
 Todo el código fue leído, ejecutado y validado por el integrante responsable; las cifras de población y resultados numéricos se contrastaron directamente contra las salidas del proyecto. El detalle de las consultas se registra en la bitácora de IA del repositorio.
+
+- **Claude (Anthropic) — Integrante 1:** organización del repositorio y división en módulos, manejo del token y de errores de conexión en la consulta a TMDB, y pruebas con respuestas HTTP simuladas.
+- **Claude (Anthropic) — Integrante 2:** consulta a Overpass y `ClienteCines`, expresiones regulares (`REGEX_CADENA`, `REGEX_UBICACION`), pruebas unitarias (`test_cines_poblacion.py`, `test_patterns.py`) y configuración de entorno en VS Code.
+- **Claude (Anthropic) — Integrante 3:** revisión del borrador de procesamiento, propuesta de código por etapas para la reescritura de `processing.py` y sus pruebas (`test_processing.py`), y borrador del reporte técnico.
+- **Gemini (Google) — Integrante 4:** ajuste de funciones de visualización en `plots.py`, integración de caché y respaldo `bbox` en `analisis_principal.ipynb`, borrador de procesamiento y revisión del `README.md`.
+
+Todo el código fue leído, ejecutado y validado por el integrante responsable; las cifras de población y resultados numéricos se contrastaron directamente contra las salidas del proyecto. El detalle de las consultas se registra en la bitácora de IA del repositorio (`docs/bitacora_iagen.md`).
+8bfeb2c (actualizar README.md)
