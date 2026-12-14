@@ -207,3 +207,74 @@ def limpiar_cines(cines_df, quitar_duplicados_cercanos=False):
     if quitar_duplicados_cercanos: # Elimina si se activa la funcion
         df = df[~df["posible_duplicado"]]
     return df.reset_index(drop=True) # Resetea el index
+
+
+# ---------------------------------------------------------------------------
+# 2. Integración por distrito
+# ---------------------------------------------------------------------------
+def _cadena_mas_frecuente(cadenas):
+    # Devuelve la cadena que más se repite en un distrito, si no existe devuelve 'Sin cadena'
+    validas = cadenas.dropna().astype(str).str.strip() # Quita vacios, normaliza sin espacios
+    validas = validas[validas != ""] # Elimina valoers sin texto
+    return validas.value_counts().index[0] if not validas.empty else "Sin cadena"
+
+
+def contar_cines_por_distrito(cines_df):
+    # Resume la oferta de cada distrito: cuántos cines, cuántos en malls y qué cadenas hay
+    columnas = ["_clave", "num_cines", "cines_en_mall", "cadenas_distintas", "cadena_principal"]
+    if cines_df.empty or "distrito" not in cines_df.columns:
+        # Sin cines devuelve una tabla vacía con las mismas columnas
+        return pd.DataFrame(columns=columnas)
+    return (
+        # Agrega la clave normalizada (_clave) del distrito para agrupar por ella
+        cines_df.assign(_clave=cines_df["distrito"].map(normalizar_clave))
+        .groupby("_clave", as_index=False)
+        .agg(
+            num_cines=("_clave", "size"),                       # cantidad de cines
+            cines_en_mall=("en_centro_comercial", "sum"),       # Suma booleanos
+            cadenas_distintas=("cadena", "nunique"),            # cadenas diferentes (sin vacíos)
+            cadena_principal=("cadena", _cadena_mas_frecuente), # cadena mas frecuente
+        )
+    )
+
+
+def integrar_distritos_cines(distritos_df, cines_df):
+    # Combina la población de cada distrito con información sobre cines
+    # cines_df debe estar limpio y filtrado a cines comerciales
+    base = distritos_df.copy()
+    base["distrito"] = base["distrito"].astype(str).str.strip() # Normaliza distrito
+    base["poblacion"] = pd.to_numeric(base["poblacion"], errors="coerce") # Normaliza poblacion
+
+    # La población debe ser un número mayor que 0 (se divide entre ella más adelante)
+    if base["poblacion"].isna().any() or (base["poblacion"] <= 0).any():
+        raise ValueError("La población de cada distrito debe ser un número positivo.")
+
+    # Clave normalizada: así 'San Isidro' y 'SAN ISIDRO ' coinciden en el merge
+    base["_clave"] = base["distrito"].map(normalizar_clave)
+
+    # Si un distrito aparece dos veces, el merge duplicaría filas: mejor detenerse
+    repetidos = base.loc[base["_clave"].duplicated(keep=False), "distrito"] # Almacena los distritos con clave duplicada
+    if not repetidos.empty:
+        raise ValueError(f"Distritos repetidos en la tabla de población: {sorted(set(repetidos))}")
+
+    oferta = contar_cines_por_distrito(cines_df)
+
+    # how="left": se conservan todos los distritos, aunque no tengan cines.
+    # validate="one_to_one": verifica que cada distrito esté una sola vez en cada tabla.
+    # Los cines de distritos que no están en la tabla quedan fuera (cines_sin_cruce).
+    tabla = base.merge(oferta, on="_clave", how="left", validate="one_to_one").drop(columns="_clave")
+
+    # Distritos sin cines: quedan con 0 en vez de NaN
+    for col in ("num_cines", "cines_en_mall", "cadenas_distintas"):
+        tabla[col] = pd.to_numeric(tabla[col], errors="coerce").fillna(0).astype(int)
+    tabla["cadena_principal"] = tabla["cadena_principal"].fillna("Sin oferta")
+    return tabla
+
+
+def cines_sin_cruce(distritos_df, cines_df):
+    # Cines cuyo distrito no está en la tabla de población
+    if cines_df.empty or "distrito" not in cines_df.columns:
+        return cines_df.iloc[0:0].copy()
+    claves = set(distritos_df["distrito"].map(normalizar_clave)) # Todos los distritos
+    fuera = ~cines_df["distrito"].map(normalizar_clave).isin(claves)  # devuelve los distritos de cines que no estan en la lista de distritos_df
+    return cines_df[fuera].reset_index(drop=True)

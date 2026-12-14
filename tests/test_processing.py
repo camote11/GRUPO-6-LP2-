@@ -8,6 +8,8 @@ import pytest
 
 from src.processing import (
     a_booleano,
+    cines_sin_cruce,
+    integrar_distritos_cines,
     limpiar_cines,
     limpiar_peliculas,
     normalizar_clave,
@@ -102,3 +104,61 @@ def test_quitar_duplicados_cercanos_los_descarta():
     copia = cine("way/9", "CINEPLANET San Isidro", "San Isidro", -12.0903, -77.0302)
     cines = pd.concat([cines_ejemplo(), pd.DataFrame([copia])], ignore_index=True)
     assert "way/9" not in set(limpiar_cines(cines, quitar_duplicados_cercanos=True)["osm_id"])
+
+
+# ---------------------------------------------------------------------------
+# 2. Integración por distrito
+# ---------------------------------------------------------------------------
+def distritos_ejemplo():
+    return pd.DataFrame([
+        {"distrito": "San Juan de Lurigancho", "tipo_zona": "no céntrico", "poblacion": 1038495},
+        {"distrito": "Ate", "tipo_zona": "no céntrico", "poblacion": 599196},
+        {"distrito": "San Isidro", "tipo_zona": "turístico/céntrico", "poblacion": 54206},
+        {"distrito": "Barranco", "tipo_zona": "turístico/céntrico", "poblacion": 29984},
+    ])
+
+
+def comerciales_ejemplo():
+    # Cines limpios y solo comerciales, como llegan a la integración
+    cines = limpiar_cines(cines_ejemplo())
+    return cines[cines["es_cine_comercial"]]
+
+
+def test_integrar_conserva_todos_los_distritos_y_cuenta_cines():
+    tabla = integrar_distritos_cines(distritos_ejemplo(), comerciales_ejemplo()).set_index("distrito")
+    assert len(tabla) == 4
+    assert tabla.at["San Juan de Lurigancho", "num_cines"] == 1
+    assert tabla.at["San Juan de Lurigancho", "cines_en_mall"] == 1
+    assert tabla.at["San Isidro", "cadena_principal"] == "cineplanet"
+    # Ate (su cine no tenía coordenadas) y Barranco (solo un cineclub) quedan con 0, no NaN
+    assert tabla.at["Ate", "num_cines"] == 0
+    assert tabla.at["Barranco", "num_cines"] == 0
+    assert tabla.at["Barranco", "cadena_principal"] == "Sin oferta"
+
+
+def test_integrar_tolera_diferencias_de_escritura_en_el_distrito():
+    cines = comerciales_ejemplo().copy()
+    cines.loc[cines["osm_id"] == "node/2", "distrito"] = "SAN ISIDRO "
+    tabla = integrar_distritos_cines(distritos_ejemplo(), cines).set_index("distrito")
+    assert tabla.at["San Isidro", "num_cines"] == 1
+
+
+def test_distrito_repetido_en_poblacion_lanza_error():
+    distritos = pd.concat([distritos_ejemplo(), distritos_ejemplo().iloc[[1]]], ignore_index=True)
+    with pytest.raises(ValueError, match="repetidos"):
+        integrar_distritos_cines(distritos, comerciales_ejemplo())
+
+
+def test_poblacion_invalida_lanza_error():
+    distritos = distritos_ejemplo()
+    distritos["poblacion"] = distritos["poblacion"].astype(object)  # permite mezclar texto, como en un CSV
+    distritos.loc[0, "poblacion"] = "sin dato"
+    with pytest.raises(ValueError, match="positivo"):
+        integrar_distritos_cines(distritos, comerciales_ejemplo())
+
+
+def test_cines_sin_cruce_reporta_distritos_fuera_de_la_tabla():
+    cines = comerciales_ejemplo().copy()
+    cines.loc[cines["osm_id"] == "node/2", "distrito"] = "Magdalena del Mar"
+    fuera = cines_sin_cruce(distritos_ejemplo(), cines)
+    assert list(fuera["osm_id"]) == ["node/2"]
